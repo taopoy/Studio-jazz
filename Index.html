@@ -1,0 +1,2427 @@
+<!DOCTYPE html>
+<html lang="fr" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Studio Jazz Piano — Coach Voicings & Impro</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            studio: {
+              bg: '#090c12',
+              panel: '#111622',
+              card: '#161d2d',
+              border: '#253047',
+              amber: '#f59e0b',
+              cyan: '#22d3ee',
+              emerald: '#10b981',
+              rose: '#f43f5e',
+              violet: '#a78bfa',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background-color: #090c12;
+      color: #f1f5f9;
+      overscroll-behavior: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .font-mono-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Piano Keyboard Styling */
+    .piano-wrapper {
+      position: relative;
+      user-select: none;
+      touch-action: none;
+    }
+    .white-key {
+      position: relative;
+      height: 100%;
+      flex: 1 1 0%;
+      background: linear-gradient(180deg, #f8fafc 0%, #e2e8f0 92%, #cbd5e1 100%);
+      border: 1px solid #0f172a;
+      border-bottom-left-radius: 8px;
+      border-bottom-right-radius: 8px;
+      box-shadow: inset 0 -3px 0 rgba(15, 23, 42, 0.22), 0 2px 4px rgba(0, 0, 0, 0.45);
+      transition: transform 60ms ease, background 90ms ease, box-shadow 90ms ease;
+      z-index: 1;
+    }
+    .white-key:active,
+    .white-key.pressed {
+      transform: translateY(2px);
+      background: linear-gradient(180deg, #cbd5e1 0%, #94a3b8 100%);
+      box-shadow: inset 0 2px 5px rgba(15, 23, 42, 0.45);
+    }
+    .black-key {
+      position: absolute;
+      top: 0;
+      height: 62%;
+      background: linear-gradient(180deg, #334155 0%, #0f172a 85%, #020617 100%);
+      border: 1px solid #020617;
+      border-bottom-left-radius: 6px;
+      border-bottom-right-radius: 6px;
+      box-shadow: inset 0 -3px 3px rgba(255, 255, 255, 0.08), 0 5px 10px rgba(0, 0, 0, 0.7);
+      transition: transform 60ms ease, background 90ms ease;
+      z-index: 3;
+    }
+    .black-key:active,
+    .black-key.pressed {
+      transform: translateY(2px);
+      background: linear-gradient(180deg, #1e293b 0%, #020617 100%);
+    }
+
+    /* Key highlight states */
+    .key-target-white {
+      background: linear-gradient(180deg, #fef3c7 0%, #fde68a 85%, #f59e0b 100%) !important;
+      box-shadow: inset 0 0 0 2px #f59e0b, 0 0 12px rgba(245, 158, 11, 0.45) !important;
+    }
+    .key-target-black {
+      background: linear-gradient(180deg, #d97706 0%, #92400e 100%) !important;
+      box-shadow: 0 0 12px rgba(245, 158, 11, 0.65) !important;
+    }
+    .key-chordtone-white {
+      background: linear-gradient(180deg, #cffafe 0%, #67e8f9 90%, #22d3ee 100%) !important;
+      box-shadow: inset 0 0 0 2px #06b6d4 !important;
+    }
+    .key-chordtone-black {
+      background: linear-gradient(180deg, #0891b2 0%, #164e63 100%) !important;
+      box-shadow: 0 0 10px rgba(34, 211, 238, 0.5) !important;
+    }
+    .key-scaletone-white {
+      background: linear-gradient(180deg, #ede9fe 0%, #ddd6fe 92%, #c4b5fd 100%) !important;
+      box-shadow: inset 0 0 0 1.5px #8b5cf6 !important;
+    }
+    .key-scaletone-black {
+      background: linear-gradient(180deg, #7c3aed 0%, #4c1d95 100%) !important;
+    }
+    .key-hit-good-white {
+      background: linear-gradient(180deg, #a7f3d0 0%, #34d399 90%, #10b981 100%) !important;
+      box-shadow: inset 0 0 0 2px #059669, 0 0 14px rgba(16, 185, 129, 0.65) !important;
+    }
+    .key-hit-good-black {
+      background: linear-gradient(180deg, #059669 0%, #064e3b 100%) !important;
+      box-shadow: 0 0 14px rgba(16, 185, 129, 0.75) !important;
+    }
+    .key-hit-warn-white {
+      background: linear-gradient(180deg, #fecdd3 0%, #fb7185 90%, #f43f5e 100%) !important;
+      box-shadow: inset 0 0 0 2px #e11d48, 0 0 14px rgba(244, 63, 94, 0.6) !important;
+    }
+    .key-hit-warn-black {
+      background: linear-gradient(180deg, #e11d48 0%, #881337 100%) !important;
+      box-shadow: 0 0 14px rgba(244, 63, 94, 0.75) !important;
+    }
+
+    @keyframes pulseBeat {
+      0% { transform: scale(1.22); opacity: 1; }
+      100% { transform: scale(1); opacity: 0.85; }
+    }
+    .beat-active {
+      animation: pulseBeat 140ms ease-out;
+    }
+
+    /* Subtle custom scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0b0f17;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #263148;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-studio-bg text-slate-100 antialiased selection:bg-amber-500/30 selection:text-amber-200">
+
+  <!-- TOP HEADER BAR -->
+  <header class="sticky top-0 z-30 border-b border-studio-border bg-studio-bg/95 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 via-amber-500 to-orange-600 flex items-center justify-center shadow-lg shadow-amber-500/20 text-slate-950 font-extrabold text-lg">
+          ♪
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-lg font-bold tracking-tight text-white">Studio Jazz Piano</h1>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 text-[11px] font-mono-num font-semibold rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">
+              WEB MIDI + AUDIO
+            </span>
+          </div>
+          <p class="text-xs text-slate-400 hidden sm:block">Entraînement interactif aux voicings &amp; à l'improvisation jazz</p>
+        </div>
+      </div>
+
+      <!-- Mode Switcher -->
+      <nav aria-label="Modes d'entraînement" class="flex items-center p-1 rounded-xl bg-studio-panel border border-studio-border">
+        <button
+          id="tab-voicings"
+          type="button"
+          class="mode-tab px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 bg-amber-500 text-slate-950 shadow-sm"
+        >
+          <span>🎹</span>
+          <span>Coach de Voicings</span>
+        </button>
+        <button
+          id="tab-impro"
+          type="button"
+          class="mode-tab px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 text-slate-300 hover:text-white"
+        >
+          <span>🎷</span>
+          <span>Coach d'Impro</span>
+        </button>
+      </nav>
+
+      <!-- MIDI & Audio Quick Controls -->
+      <div class="flex items-center gap-2">
+        <div id="midi-status-pill" class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-studio-panel border border-studio-border text-xs">
+          <span id="midi-dot" class="w-2.5 h-2.5 rounded-full bg-slate-500"></span>
+          <span id="midi-status-text" class="font-medium text-slate-300 max-w-[120px] sm:max-w-[170px] truncate">MIDI : Initialisation...</span>
+        </div>
+        <select
+          id="midi-input-select"
+          aria-label="Sélectionner une entrée MIDI"
+          class="hidden md:block bg-studio-panel border border-studio-border rounded-xl px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-amber-400 max-w-[170px]"
+        >
+          <option value="">Clavier virtuel / PC</option>
+        </select>
+        <button
+          id="btn-audio-unlock"
+          type="button"
+          title="Tester ou activer le son Web Audio"
+          class="px-3 py-1.5 rounded-xl bg-studio-card hover:bg-slate-700/70 border border-studio-border text-xs font-medium text-amber-300 transition flex items-center gap-1.5"
+        >
+          <span>🔊</span>
+          <span class="hidden sm:inline">Son</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- MIDI Help / Info Banner (collapsible or unobtrusive when needed) -->
+    <div id="midi-banner" class="bg-slate-900/90 border-t border-studio-border/70 px-3 sm:px-6 py-2 text-xs text-slate-300">
+      <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+        <p id="midi-help-message" class="leading-relaxed">
+          <span class="text-amber-400 font-semibold">Astuce iPad / MIDIWeb :</span> Branche ton clavier MIDI ou ouvre cette page dans un navigateur compatible Web MIDI (ex. MIDIWeb Browser). Tu peux aussi jouer directement sur le <strong>clavier tactile</strong> ci-dessous ou avec les touches de ton <strong>clavier d'ordinateur</strong> (<span class="font-mono text-slate-200">A W S E D F T G Y H U J K</span>).
+        </p>
+        <button id="btn-midi-retry" type="button" class="text-amber-400 hover:text-amber-300 font-semibold underline shrink-0">
+          Reconnecter MIDI
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Toast / Non-blocking Notification Area -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none max-w-sm"></div>
+
+  <!-- MAIN CONTENT CONTAINER -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-5">
+
+    <!-- ===================================================================== -->
+    <!-- MODE 1 : COACH DE VOICINGS JAZZ                                       -->
+    <!-- ===================================================================== -->
+    <section id="view-voicings" class="space-y-5">
+      <!-- Top Config & Metronome Bar -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <!-- Settings Card -->
+        <div class="lg:col-span-8 bg-studio-panel border border-studio-border rounded-2xl p-4 sm:p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-sm font-bold uppercase tracking-wider text-amber-400">Paramètres de l'exercice</h2>
+            <div class="flex items-center gap-2 text-xs text-slate-400">
+              <span>Mode d'enchaînement :</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <!-- Exercise Type -->
+            <div>
+              <label for="voicing-exercise-mode" class="block text-xs text-slate-400 mb-1.5">Type d'exercice</label>
+              <select id="voicing-exercise-mode" class="w-full bg-studio-card border border-studio-border rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-amber-400">
+                <option value="single">Accords isolés (Voicings Jazz)</option>
+                <option value="iivi-rootless">ii - V - I (Voicings Rootless A/B)</option>
+                <option value="iivi-standard">ii - V - I (Accords 7èmes/9èmes/13èmes)</option>
+              </select>
+            </div>
+
+            <!-- Key Selector -->
+            <div>
+              <label for="voicing-key-select" class="block text-xs text-slate-400 mb-1.5">Tonalité</label>
+              <select id="voicing-key-select" class="w-full bg-studio-card border border-studio-border rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-amber-400">
+                <option value="ALL">Toutes les 12 tonalités (Aléatoire)</option>
+                <option value="0">Do (C)</option>
+                <option value="1">Do♯ / Ré♭ (Db)</option>
+                <option value="2">Ré (D)</option>
+                <option value="3">Mi♭ (Eb)</option>
+                <option value="4">Mi (E)</option>
+                <option value="5">Fa (F)</option>
+                <option value="6">Fa♯ / Sol♭ (F#)</option>
+                <option value="7">Sol (G)</option>
+                <option value="8">La♭ (Ab)</option>
+                <option value="9">La (A)</option>
+                <option value="10">Si♭ (Bb)</option>
+                <option value="11">Si (B)</option>
+              </select>
+            </div>
+
+            <!-- Voicing Style Filter -->
+            <div>
+              <label for="voicing-style-select" class="block text-xs text-slate-400 mb-1.5">Style de voicing</label>
+              <select id="voicing-style-select" class="w-full bg-studio-card border border-studio-border rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-amber-400">
+                <option value="mix">Mix complet (Rootless + Extensions)</option>
+                <option value="rootless-a">Rootless Type A (3 - 5 - 7 - 9)</option>
+                <option value="rootless-b">Rootless Type B (7 - 9 - 3 - 5/13)</option>
+                <option value="extensions">9èmes, 13èmes &amp; Altérés</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Tempo & Auto-progression row -->
+          <div class="pt-2 border-t border-studio-border/70 flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-3 flex-1 min-w-[210px]">
+              <button
+                id="btn-voicing-metro"
+                type="button"
+                class="px-3.5 py-2 rounded-xl bg-studio-card hover:bg-slate-700/80 border border-studio-border text-xs font-semibold text-white flex items-center gap-2 transition"
+              >
+                <span id="voicing-metro-icon">⏱️</span>
+                <span id="voicing-metro-label">Métronome : OFF</span>
+              </button>
+              <div class="flex-1">
+                <div class="flex justify-between text-xs mb-1">
+                  <span class="text-slate-400">Tempo</span>
+                  <span id="voicing-bpm-display" class="font-mono-num font-bold text-amber-400">84 BPM</span>
+                </div>
+                <input id="voicing-bpm-slider" type="range" min="45" max="180" value="84" class="w-full accent-amber-400 cursor-pointer" />
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-4 text-xs">
+              <label class="inline-flex items-center gap-2 cursor-pointer text-slate-300">
+                <input id="voicing-autoramp" type="checkbox" checked class="rounded accent-amber-400 w-4 h-4" />
+                <span>+2 BPM / cycle réussi</span>
+              </label>
+              <label class="inline-flex items-center gap-2 cursor-pointer text-slate-300">
+                <input id="voicing-autoadvance" type="checkbox" checked class="rounded accent-amber-400 w-4 h-4" />
+                <span>Passage auto si validé</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Session Stats Card -->
+        <div class="lg:col-span-4 bg-studio-panel border border-studio-border rounded-2xl p-4 sm:p-5 flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-bold uppercase tracking-wider text-slate-300">Stats de session</h2>
+            <button id="btn-reset-voicing-stats" type="button" class="text-xs text-slate-400 hover:text-rose-400 transition">
+              Réinitialiser
+            </button>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2.5 my-3">
+            <div class="bg-studio-card border border-studio-border/80 rounded-xl p-3 text-center">
+              <div id="stat-streak" class="text-2xl font-extrabold font-mono-num text-amber-400">0</div>
+              <div class="text-[11px] text-slate-400 mt-0.5">Série 🔥</div>
+            </div>
+            <div class="bg-studio-card border border-studio-border/80 rounded-xl p-3 text-center">
+              <div id="stat-accuracy" class="text-2xl font-extrabold font-mono-num text-emerald-400">100%</div>
+              <div class="text-[11px] text-slate-400 mt-0.5">Précision</div>
+            </div>
+            <div class="bg-studio-card border border-studio-border/80 rounded-xl p-3 text-center">
+              <div id="stat-solved" class="text-2xl font-extrabold font-mono-num text-cyan-400">0</div>
+              <div class="text-[11px] text-slate-400 mt-0.5">Validés</div>
+            </div>
+          </div>
+
+          <!-- Visual Beat Dots -->
+          <div class="flex items-center justify-between bg-studio-card/70 border border-studio-border/60 rounded-xl px-3.5 py-2">
+            <span class="text-xs text-slate-400">Pulsation</span>
+            <div id="voicing-beat-dots" class="flex items-center gap-2">
+              <span class="w-3 h-3 rounded-full bg-slate-700 transition-transform" data-beat="0"></span>
+              <span class="w-3 h-3 rounded-full bg-slate-700 transition-transform" data-beat="1"></span>
+              <span class="w-3 h-3 rounded-full bg-slate-700 transition-transform" data-beat="2"></span>
+              <span class="w-3 h-3 rounded-full bg-slate-700 transition-transform" data-beat="3"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Target Chord Display & Live Detection -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <!-- Target Chord Card -->
+        <div class="lg:col-span-7 bg-gradient-to-br from-studio-panel via-studio-card to-slate-900 border border-studio-border rounded-2xl p-5 sm:p-6 flex flex-col justify-between relative overflow-hidden">
+          <!-- ii-V-I stepper if active -->
+          <div id="iivi-stepper" class="hidden mb-4">
+            <div class="text-[11px] uppercase tracking-wider text-slate-400 mb-2">Progression ii - V - I en cours :</div>
+            <div id="iivi-steps-container" class="grid grid-cols-3 gap-2"></div>
+          </div>
+
+          <div class="flex flex-wrap items-start justify-between gap-4">
+            <div>
+              <div class="flex flex-wrap items-center gap-2 mb-1">
+                <span id="target-voicing-badge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                  Rootless Type A
+                </span>
+                <span id="target-key-badge" class="px-2.5 py-0.5 rounded-full text-xs font-mono-num bg-slate-800 text-slate-300 border border-slate-700">
+                  Tonalité : Do
+                </span>
+              </div>
+              <div id="target-chord-name" class="text-4xl sm:text-5xl font-extrabold tracking-tight text-white mt-1">
+                Dm9
+              </div>
+              <p id="target-chord-formula" class="text-sm text-slate-300 mt-1.5">
+                Voicing sans fondamentale (sans Ré) : <span class="font-mono-num text-amber-300">Fa - La - Do - Mi (3 - 5 - ♭7 - 9)</span>
+              </p>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex flex-wrap items-center gap-2">
+              <button
+                id="btn-play-target"
+                type="button"
+                class="px-3.5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs sm:text-sm transition shadow-md shadow-amber-500/20 flex items-center gap-1.5"
+              >
+                <span>▶</span>
+                <span>Écouter</span>
+              </button>
+              <button
+                id="btn-toggle-hint"
+                type="button"
+                class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-semibold text-xs sm:text-sm transition flex items-center gap-1.5"
+              >
+                <span>💡</span>
+                <span id="hint-btn-label">Indice</span>
+              </button>
+              <button
+                id="btn-next-chord"
+                type="button"
+                class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-semibold text-xs sm:text-sm transition flex items-center gap-1.5"
+              >
+                <span>Suivant</span>
+                <span>→</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Target Note Pills -->
+          <div class="mt-5 pt-4 border-t border-slate-700/60">
+            <div class="flex items-center justify-between text-xs text-slate-400 mb-2">
+              <span>Notes cibles à jouer :</span>
+              <span id="target-hint-status" class="text-amber-300/90">Indice masqué (clique sur « Indice » pour surligner)</span>
+            </div>
+            <div id="target-notes-pills" class="flex flex-wrap gap-2"></div>
+          </div>
+        </div>
+
+        <!-- Real-time Detection & Validation Card -->
+        <div class="lg:col-span-5 bg-studio-panel border border-studio-border rounded-2xl p-5 sm:p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Détection en temps réel</h3>
+              <button id="btn-clear-played" type="button" class="text-xs text-slate-400 hover:text-white">
+                Effacer notes
+              </button>
+            </div>
+
+            <!-- Validation Banner -->
+            <div id="voicing-validation-box" class="rounded-xl p-3.5 border border-slate-700 bg-studio-card/90 transition-all">
+              <div id="voicing-validation-title" class="text-sm font-bold text-slate-200">
+                En attente de ton accord...
+              </div>
+              <p id="voicing-validation-detail" class="text-xs text-slate-400 mt-1">
+                Joue les notes du voicing sur ton clavier MIDI, le clavier virtuel ou le clavier d'ordinateur.
+              </p>
+            </div>
+
+            <!-- Detected Notes & Intervals -->
+            <div class="mt-4">
+              <div class="text-xs text-slate-400 mb-2">Notes actuellement tenues / détectées :</div>
+              <div id="detected-notes-list" class="min-h-[42px] flex flex-wrap gap-1.5 items-center bg-studio-card/60 border border-studio-border/70 rounded-xl p-2.5">
+                <span class="text-xs text-slate-500 italic">Aucune note active</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Diagnostic Breakdown -->
+          <div class="mt-4 pt-3 border-t border-studio-border/70 grid grid-cols-2 gap-2 text-xs">
+            <div class="bg-studio-card/70 rounded-xl p-2.5 border border-studio-border/60">
+              <div class="text-slate-400">Notes manquantes</div>
+              <div id="diag-missing" class="font-mono-num font-semibold text-amber-300 mt-0.5">—</div>
+            </div>
+            <div class="bg-studio-card/70 rounded-xl p-2.5 border border-studio-border/60">
+              <div class="text-slate-400">Notes inattendues</div>
+              <div id="diag-extra" class="font-mono-num font-semibold text-rose-300 mt-0.5">—</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- MODE 2 : COACH D'IMPRO                                                -->
+    <!-- ===================================================================== -->
+    <section id="view-impro" class="hidden space-y-5">
+      <!-- Top Backing Track & Stats -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <!-- Backing Track Controls -->
+        <div class="lg:col-span-8 bg-studio-panel border border-studio-border rounded-2xl p-4 sm:p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-sm font-bold uppercase tracking-wider text-cyan-400">Backing Track &amp; Grille d'Impro</h2>
+              <p class="text-xs text-slate-400 mt-0.5">Basse walking + accords Rhodes + pulse ride/métronome en 4/4</p>
+            </div>
+            <button
+              id="btn-impro-toggle"
+              type="button"
+              class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm shadow-lg shadow-emerald-500/20 transition flex items-center gap-2"
+            >
+              <span id="impro-play-icon">▶</span>
+              <span id="impro-play-label">Lancer le Backing Track</span>
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <!-- Progression Selector -->
+            <div>
+              <label for="impro-progression-select" class="block text-xs text-slate-400 mb-1.5">Grille harmonique</label>
+              <select id="impro-progression-select" class="w-full bg-studio-card border border-studio-border rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-cyan-400">
+                <option value="iivi-c">ii - V - I en Do Majeur (Dm7 - G7 - Cmaj7)</option>
+                <option value="iivi-f">ii - V - I en Fa Majeur (Gm7 - C7 - Fmaj7)</option>
+                <option value="iivi-bb">ii - V - I en Si♭ Majeur (Cm7 - F7 - Bbmaj7)</option>
+                <option value="autumn-minor">Cadence mineure / Autumn style (Am7 - D7 - Gmaj7 - Cmaj7)</option>
+                <option value="rhythm-a">Rhythm Changes A (Bbmaj7 - G7 - Cm7 - F7)</option>
+                <option value="modal-dorian">Vamp Modal Dorien (Dm9 - G13)</option>
+              </select>
+            </div>
+
+            <!-- Accompaniment Style -->
+            <div>
+              <label for="impro-comp-style" class="block text-xs text-slate-400 mb-1.5">Accompagnement</label>
+              <select id="impro-comp-style" class="w-full bg-studio-card border border-studio-border rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-cyan-400">
+                <option value="both">Basse walking + Comping Rhodes</option>
+                <option value="chords">Comping Rhodes + Pulse</option>
+                <option value="bass">Basse walking + Click</option>
+              </select>
+            </div>
+
+            <!-- Tempo -->
+            <div>
+              <div class="flex justify-between text-xs mb-1.5">
+                <span class="text-slate-400">Tempo</span>
+                <span id="impro-bpm-display" class="font-mono-num font-bold text-cyan-400">108 BPM</span>
+              </div>
+              <input id="impro-bpm-slider" type="range" min="60" max="190" value="108" class="w-full accent-cyan-400 cursor-pointer mt-2" />
+            </div>
+          </div>
+
+          <!-- Grid / Bars Preview Strip -->
+          <div>
+            <div class="text-xs text-slate-400 mb-2">Mesures de la grille :</div>
+            <div id="impro-bars-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+          </div>
+        </div>
+
+        <!-- Impro Accuracy & Strong Beat Stats -->
+        <div class="lg:col-span-4 bg-studio-panel border border-studio-border rounded-2xl p-4 sm:p-5 flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300">Analyse Temps Forts (1 &amp; 3)</h3>
+            <button id="btn-reset-impro-stats" type="button" class="text-xs text-slate-400 hover:text-rose-400 transition">
+              Réinitialiser
+            </button>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5 my-3">
+            <div class="bg-studio-card border border-studio-border/80 rounded-xl p-3">
+              <div id="impro-strong-rate" class="text-2xl font-extrabold font-mono-num text-emerald-400">—%</div>
+              <div class="text-[11px] text-slate-400 mt-0.5">Cibles sur temps 1 &amp; 3</div>
+            </div>
+            <div class="bg-studio-card border border-studio-border/80 rounded-xl p-3">
+              <div id="impro-inscale-rate" class="text-2xl font-extrabold font-mono-num text-cyan-400">—%</div>
+              <div class="text-[11px] text-slate-400 mt-0.5">Notes dans la gamme</div>
+            </div>
+          </div>
+
+          <!-- 4/4 Beat Meter -->
+          <div class="bg-studio-card/80 border border-studio-border/70 rounded-xl px-3.5 py-2.5">
+            <div class="flex items-center justify-between text-xs mb-2">
+              <span class="text-slate-400">Mesure <span id="impro-bar-counter" class="font-mono-num text-white font-semibold">1</span></span>
+              <span class="text-[11px] text-emerald-300 font-medium">Temps 1 &amp; 3 = Forts</span>
+            </div>
+            <div id="impro-beat-meter" class="grid grid-cols-4 gap-2">
+              <div data-ibeat="0" class="py-1.5 rounded-lg bg-slate-800 text-center text-xs font-mono-num font-bold text-slate-300 border border-slate-700">1 (Fort)</div>
+              <div data-ibeat="1" class="py-1.5 rounded-lg bg-slate-800 text-center text-xs font-mono-num font-bold text-slate-300 border border-slate-700">2</div>
+              <div data-ibeat="2" class="py-1.5 rounded-lg bg-slate-800 text-center text-xs font-mono-num font-bold text-slate-300 border border-slate-700">3 (Fort)</div>
+              <div data-ibeat="3" class="py-1.5 rounded-lg bg-slate-800 text-center text-xs font-mono-num font-bold text-slate-300 border border-slate-700">4</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Active Chord + Recommended Scale + Live Impro Feedback -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <!-- Current Chord & Scale Card -->
+        <div class="lg:col-span-7 bg-gradient-to-br from-studio-panel via-studio-card to-slate-900 border border-studio-border rounded-2xl p-5 sm:p-6 flex flex-col justify-between">
+          <div class="flex flex-wrap items-start justify-between gap-4">
+            <div>
+              <div class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Accord actuel</div>
+              <div id="impro-current-chord" class="text-4xl sm:text-5xl font-extrabold text-white mt-1">Dm7</div>
+              <div id="impro-chord-tones-text" class="text-xs text-cyan-300 font-mono-num mt-1.5">
+                Notes d'accord (1, ♭3, 5, ♭7) : Ré - Fa - La - Do
+              </div>
+            </div>
+
+            <div class="bg-cyan-500/10 border border-cyan-500/30 rounded-2xl px-4 py-3 text-left sm:text-right">
+              <div class="text-[11px] uppercase tracking-wider text-cyan-300 font-bold">Gamme conseillée</div>
+              <div id="impro-recommended-scale" class="text-xl sm:text-2xl font-extrabold text-white mt-0.5">
+                Dorien de Ré
+              </div>
+              <div id="impro-scale-notes" class="text-xs font-mono-num text-violet-300 mt-1">
+                Ré - Mi - Fa - Sol - La - Si - Do
+              </div>
+            </div>
+          </div>
+
+          <!-- Legend for Keyboard -->
+          <div class="mt-5 pt-4 border-t border-slate-700/60 flex flex-wrap items-center gap-3 text-xs">
+            <span class="text-slate-400">Légende clavier :</span>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-cyan-500/15 text-cyan-200 border border-cyan-400/30">
+              <span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span>
+              Notes d'accord (1, 3, 5, 7)
+            </span>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-violet-500/15 text-violet-200 border border-violet-400/30">
+              <span class="w-2.5 h-2.5 rounded-full bg-violet-400"></span>
+              Autres degrés de la gamme
+            </span>
+          </div>
+        </div>
+
+        <!-- Live Note Analysis & History -->
+        <div class="lg:col-span-5 bg-studio-panel border border-studio-border rounded-2xl p-5 sm:p-6 flex flex-col justify-between">
+          <div>
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Feedback d'improvisation</h3>
+
+            <div id="impro-feedback-box" class="rounded-xl p-3.5 border border-slate-700 bg-studio-card/90 transition-all">
+              <div id="impro-feedback-title" class="text-sm font-bold text-slate-200">
+                Prêt à improviser !
+              </div>
+              <p id="impro-feedback-detail" class="text-xs text-slate-400 mt-1">
+                Joue des notes sur le clavier : on vérifie si elles appartiennent à la gamme et si tu vises les notes d'accord sur les temps 1 et 3.
+              </p>
+            </div>
+          </div>
+
+          <div class="mt-4 pt-3 border-t border-studio-border/70">
+            <div class="flex items-center justify-between text-xs text-slate-400 mb-2">
+              <span>Historique récent des notes</span>
+              <span>Temps fort = ★</span>
+            </div>
+            <div id="impro-note-history" class="flex flex-wrap gap-1.5 min-h-[38px] items-center">
+              <span class="text-xs text-slate-500 italic">Aucune note jouée pour l'instant</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SHARED INTERACTIVE PIANO KEYBOARD                                     -->
+    <!-- ===================================================================== -->
+    <section aria-label="Clavier piano interactif" class="bg-studio-panel border border-studio-border rounded-2xl p-4 sm:p-5">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <h2 class="text-sm font-bold text-white">Clavier Interactif</h2>
+          <span id="keyboard-mode-hint" class="text-xs text-slate-400">
+            (C3 à E5 — Tactile, souris ou clavier PC)
+          </span>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button
+            id="btn-octave-down"
+            type="button"
+            class="px-2.5 py-1.5 rounded-lg bg-studio-card hover:bg-slate-700 border border-studio-border text-xs font-semibold text-slate-200 transition"
+          >
+            -1 Oct
+          </button>
+          <span id="octave-range-label" class="font-mono-num text-xs text-amber-300 px-1.5">C3 – E5</span>
+          <button
+            id="btn-octave-up"
+            type="button"
+            class="px-2.5 py-1.5 rounded-lg bg-studio-card hover:bg-slate-700 border border-studio-border text-xs font-semibold text-slate-200 transition"
+          >
+            +1 Oct
+          </button>
+        </div>
+      </div>
+
+      <!-- Piano Keys Container -->
+      <div class="w-full overflow-x-auto pb-1">
+        <div id="piano-keyboard" class="piano-wrapper h-44 sm:h-52 min-w-[620px] w-full flex rounded-xl overflow-hidden border border-slate-900 shadow-inner"></div>
+      </div>
+
+      <div class="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
+        <span>Raccourcis PC : <kbd class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-slate-200 font-mono">A</kbd> Do, <kbd class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-slate-200 font-mono">W</kbd> Do♯, <kbd class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-slate-200 font-mono">S</kbd> Ré, <kbd class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-slate-200 font-mono">E</kbd> Ré♯, <kbd class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-slate-200 font-mono">D</kbd> Mi, <kbd class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-slate-200 font-mono">F</kbd> Fa...</span>
+        <span id="active-midi-readout" class="font-mono-num text-slate-300">Notes actives : —</span>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    /**
+     * =========================================================================
+     * STUDIO JAZZ PIANO — APPLICATION LOGIQUE COMPLÈTE
+     * =========================================================================
+     * Architecture :
+     * 1. Music Theory & Jazz Voicing / Scale Engine (French note names, intervals,
+     *    rootless voicings Type A/B, 9ths/13ths/altered chords, progressions & scales)
+     * 2. Web Audio API Synthesizer (Rhodes-like electric piano, walking upright-style
+     *    bass, ride/hi-hat pulse & metronome click without external files)
+     * 3. Web MIDI API Controller (auto-detect inputs, selector, graceful fallback)
+     * 4. Mode 1: Coach de Voicings Jazz (single chords & ii-V-I, real-time detection,
+     *    validation, progressive BPM, session stats)
+     * 5. Mode 2: Coach d'Impro (4/4 backing track scheduler, current chord & scale,
+     *    strong-beat 1 & 3 chord-tone analysis, live feedback & history)
+     * 6. Interactive Piano Keyboard (touch + mouse + PC keyboard + visual highlights)
+     * =========================================================================
+     */
+
+    // -------------------------------------------------------------------------
+    // 1. THÉORIE MUSICALE & DONNÉES JAZZ
+    // -------------------------------------------------------------------------
+    const NOTE_NAMES_FR = ['Do', 'Do♯', 'Ré', 'Mi♭', 'Mi', 'Fa', 'Fa♯', 'Sol', 'La♭', 'La', 'Si♭', 'Si'];
+    const NOTE_NAMES_EN = ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'];
+
+    const INTERVAL_LABELS = {
+      0: '1 (Fond.)',
+      1: '♭9 / ♯8',
+      2: '9',
+      3: '♭3 / ♯9',
+      4: '3',
+      5: '11 / 4',
+      6: '♯11 / ♭5',
+      7: '5',
+      8: '♭13 / ♯5',
+      9: '13 / 6',
+      10: '♭7',
+      11: '7M',
+    };
+
+    /**
+     * Convertit un numéro MIDI (0..127) en nom français + octave (ex: 60 -> "Do4").
+     */
+    function midiToFrName(midi, includeOctave = true) {
+      const pc = ((midi % 12) + 12) % 12;
+      const oct = Math.floor(midi / 12) - 1;
+      return includeOctave ? `${NOTE_NAMES_FR[pc]}${oct}` : NOTE_NAMES_FR[pc];
+    }
+
+    /**
+     * Retourne la pitch class (0..11) à partir d'une racine et d'un demi-ton.
+     */
+    function pcFromRoot(rootPc, semitones) {
+      return (((rootPc + semitones) % 12) + 12) % 12;
+    }
+
+    /**
+     * Catalogue de voicings jazz générés dynamiquement selon une racine (0..11).
+     * Chaque voicing contient :
+     * - symbol : nom d'accord (ex: Dm9, G13, Cmaj9, D7alt)
+     * - style : 'rootless-a' | 'rootless-b' | 'extensions'
+     * - styleLabel : étiquette affichée
+     * - intervals : tableau de demi-tons relatifs à la fondamentale (ex: [3, 7, 10, 14])
+     * - degreeNames : noms des degrés pour l'affichage pédagogique
+     * - formulaText : explication claire
+     * - chordTonesPc : pitch classes des notes d'accord principales (1, 3, 5, 7)
+     */
+    function buildVoicingForRoot(rootPc, templateKey) {
+      const rootFr = NOTE_NAMES_FR[rootPc];
+      const rootEn = NOTE_NAMES_EN[rootPc];
+
+      const templates = {
+        // --- ROOTLESS TYPE A (3 - 5 - 7 - 9 ou 3 - 5 - 7 - 13) ---
+        'min9-a': {
+          symbol: `${rootFr}m9`,
+          style: 'rootless-a',
+          styleLabel: 'Rootless Type A (3 - 5 - ♭7 - 9)',
+          intervals: [3, 7, 10, 14],
+          degrees: ['♭3', '5', '♭7', '9'],
+          note: `Voicing sans fondamentale (sans ${rootFr})`,
+          chordTonesPc: [0, 3, 7, 10].map(s => pcFromRoot(rootPc, s)),
+        },
+        'maj9-a': {
+          symbol: `${rootEn}maj9`,
+          style: 'rootless-a',
+          styleLabel: 'Rootless Type A (3 - 5 - 7M - 9)',
+          intervals: [4, 7, 11, 14],
+          degrees: ['3', '5', '7M', '9'],
+          note: `Voicing sans fondamentale (sans ${rootFr})`,
+          chordTonesPc: [0, 4, 7, 11].map(s => pcFromRoot(rootPc, s)),
+        },
+        'dom13-a': {
+          symbol: `${rootEn}13`,
+          style: 'rootless-a',
+          styleLabel: 'Rootless Type A (3 - 13 - ♭7 - 9)',
+          intervals: [4, 9, 10, 14],
+          degrees: ['3', '13', '♭7', '9'],
+          note: `Voicing sans fondamentale (sans ${rootFr}) — couleur 13`,
+          chordTonesPc: [0, 4, 7, 10].map(s => pcFromRoot(rootPc, s)),
+        },
+
+        // --- ROOTLESS TYPE B (♭7/7M - 9 - 3 - 5/13) ---
+        'min9-b': {
+          symbol: `${rootFr}m9`,
+          style: 'rootless-b',
+          styleLabel: 'Rootless Type B (♭7 - 9 - ♭3 - 5)',
+          intervals: [10, 14, 15, 19],
+          degrees: ['♭7', '9', '♭3', '5'],
+          note: `Renversement Type B sans fondamentale (${rootFr})`,
+          chordTonesPc: [0, 3, 7, 10].map(s => pcFromRoot(rootPc, s)),
+        },
+        'maj9-b': {
+          symbol: `${rootEn}maj9`,
+          style: 'rootless-b',
+          styleLabel: 'Rootless Type B (7M - 9 - 3 - 5)',
+          intervals: [11, 14, 16, 19],
+          degrees: ['7M', '9', '3', '5'],
+          note: `Renversement Type B sans fondamentale (${rootFr})`,
+          chordTonesPc: [0, 4, 7, 11].map(s => pcFromRoot(rootPc, s)),
+        },
+        'dom13-b': {
+          symbol: `${rootEn}13`,
+          style: 'rootless-b',
+          styleLabel: 'Rootless Type B (♭7 - 9 - 3 - 13)',
+          intervals: [10, 14, 16, 21],
+          degrees: ['♭7', '9', '3', '13'],
+          note: `Renversement Type B sans fondamentale (${rootFr})`,
+          chordTonesPc: [0, 4, 7, 10].map(s => pcFromRoot(rootPc, s)),
+        },
+
+        // --- EXTENSIONS & ALTERED ---
+        'dom7b9': {
+          symbol: `${rootEn}7♭9`,
+          style: 'extensions',
+          styleLabel: 'Dominante ♭9 (1 - 3 - ♭7 - ♭9)',
+          intervals: [0, 4, 10, 13],
+          degrees: ['1', '3', '♭7', '♭9'],
+          note: `Tension classique sur accord V7 menant vers I`,
+          chordTonesPc: [0, 4, 7, 10].map(s => pcFromRoot(rootPc, s)),
+        },
+        'dom7alt': {
+          symbol: `${rootEn}7alt`,
+          style: 'extensions',
+          styleLabel: 'Accord Altéré (1 - 3 - ♭7 - ♯9/♭13)',
+          intervals: [0, 4, 10, 15, 20],
+          degrees: ['1', '3', '♭7', '♯9', '♭13'],
+          note: `Couleur altérée riche (3, ♭7, ♯9, ♭13)`,
+          chordTonesPc: [0, 4, 10].map(s => pcFromRoot(rootPc, s)),
+        },
+        'maj7s11': {
+          symbol: `${rootEn}maj7♯11`,
+          style: 'extensions',
+          styleLabel: 'Majeur 7 ♯11 (1 - 3 - 7M - ♯11)',
+          intervals: [0, 4, 11, 18],
+          degrees: ['1', '3', '7M', '♯11'],
+          note: `Couleur lydienne brillante avec la ♯11`,
+          chordTonesPc: [0, 4, 7, 11].map(s => pcFromRoot(rootPc, s)),
+        },
+        'bb13': {
+          symbol: `${rootEn}13`,
+          style: 'extensions',
+          styleLabel: 'Dominante 13 (1 - 3 - ♭7 - 13)',
+          intervals: [0, 4, 10, 21],
+          degrees: ['1', '3', '♭7', '13'],
+          note: `Accord dominant ouvert avec treizième naturelle`,
+          chordTonesPc: [0, 4, 7, 10].map(s => pcFromRoot(rootPc, s)),
+        },
+      };
+
+      const tpl = templates[templateKey] || templates['min9-a'];
+      // Base octave C3 (MIDI 48) + rootPc -> around C3-B3 so voicings sit comfortably in left/mid hand
+      const baseMidi = 48 + rootPc;
+      const targetMidis = tpl.intervals.map(semi => baseMidi + semi);
+      const targetPcs = targetMidis.map(m => ((m % 12) + 12) % 12);
+
+      return {
+        ...tpl,
+        rootPc,
+        targetMidis,
+        targetPcs,
+      };
+    }
+
+    /**
+     * Génère une liste de voicings d'exemple emblématiques et variés pour le mode "Accords isolés".
+     */
+    function generateSingleChordPool(keyFilter, styleFilter) {
+      const curated = [
+        { root: 2, tpl: 'min9-a' },     // Dm9
+        { root: 7, tpl: 'dom13-a' },    // G13
+        { root: 0, tpl: 'maj9-a' },     // Cmaj9
+        { root: 9, tpl: 'min9-a' },     // Am9
+        { root: 2, tpl: 'dom7alt' },    // D7alt
+        { root: 7, tpl: 'dom7b9' },     // G7b9
+        { root: 5, tpl: 'maj7s11' },    // Fmaj7#11
+        { root: 10, tpl: 'bb13' },      // Bb13
+        { root: 2, tpl: 'min9-b' },     // Dm9 Type B
+        { root: 7, tpl: 'dom13-b' },    // G13 Type B
+        { root: 0, tpl: 'maj9-b' },     // Cmaj9 Type B
+      ];
+
+      let pool = [];
+      if (keyFilter === 'ALL') {
+        pool = curated.map(c => buildVoicingForRoot(c.root, c.tpl));
+        // Ajoute aussi des variantes dans d'autres tonalités pour couvrir les 12 keys
+        const extraKeys = [1, 3, 4, 6, 8, 11];
+        const tpls = ['min9-a', 'dom13-a', 'maj9-a', 'dom7alt', 'maj7s11'];
+        extraKeys.forEach((k, idx) => {
+          pool.push(buildVoicingForRoot(k, tpls[idx % tpls.length]));
+        });
+      } else {
+        const k = parseInt(keyFilter, 10);
+        const allTpls = ['min9-a', 'dom13-a', 'maj9-a', 'min9-b', 'dom13-b', 'maj9-b', 'dom7b9', 'dom7alt', 'maj7s11'];
+        pool = allTpls.map(t => buildVoicingForRoot(k, t));
+      }
+
+      if (styleFilter !== 'mix') {
+        const filtered = pool.filter(v => v.style === styleFilter);
+        if (filtered.length > 0) return filtered;
+      }
+      return pool;
+    }
+
+    /**
+     * Génère une progression ii - V - I dans une tonalité donnée (0..11).
+     */
+    function generateIiVIPeriod(keyPc, rootless = true) {
+      const iiRoot = pcFromRoot(keyPc, 2);
+      const vRoot = pcFromRoot(keyPc, 7);
+      const iRoot = pcFromRoot(keyPc, 0);
+
+      if (rootless) {
+        return [
+          buildVoicingForRoot(iiRoot, 'min9-a'),
+          buildVoicingForRoot(vRoot, 'dom13-a'),
+          buildVoicingForRoot(iRoot, 'maj9-a'),
+        ];
+      } else {
+        return [
+          buildVoicingForRoot(iiRoot, 'min9-b'),
+          buildVoicingForRoot(vRoot, 'dom7b9'),
+          buildVoicingForRoot(iRoot, 'maj7s11'),
+        ];
+      }
+    }
+
+    /**
+     * Définition des grilles et gammes associées pour le Mode 2 ("Coach d'Impro").
+     * Chaque mesure :
+     * - chordSymbol : nom affiché
+     * - rootPc : fondamentale (0..11)
+     * - chordSemis : intervalles de l'accord (1, 3, 5, 7)
+     * - scaleName : nom français de la gamme conseillée (ex: "Dorien de Ré", "Joue La♭ Majeur")
+     * - scaleSemis : intervalles de la gamme par rapport à scaleRootPc
+     * - scaleRootPc : fondamentale de la gamme
+     */
+    const IMPRO_PROGRESSIONS = {
+      'iivi-c': {
+        label: 'ii - V - I en Do Majeur',
+        bars: [
+          {
+            chordSymbol: 'Dm7',
+            rootPc: 2,
+            chordSemis: [0, 3, 7, 10],
+            scaleName: 'Dorien de Ré',
+            scaleRootPc: 2,
+            scaleSemis: [0, 2, 3, 5, 7, 9, 10],
+          },
+          {
+            chordSymbol: 'G7',
+            rootPc: 7,
+            chordSemis: [0, 4, 7, 10],
+            scaleName: 'Mixolydien de Sol',
+            scaleRootPc: 7,
+            scaleSemis: [0, 2, 4, 5, 7, 9, 10],
+          },
+          {
+            chordSymbol: 'Cmaj7',
+            rootPc: 0,
+            chordSemis: [0, 4, 7, 11],
+            scaleName: 'Do Majeur (Ionien)',
+            scaleRootPc: 0,
+            scaleSemis: [0, 2, 4, 5, 7, 9, 11],
+          },
+          {
+            chordSymbol: 'Cmaj7',
+            rootPc: 0,
+            chordSemis: [0, 4, 7, 11],
+            scaleName: 'Joue Do Majeur',
+            scaleRootPc: 0,
+            scaleSemis: [0, 2, 4, 5, 7, 9, 11],
+          },
+        ],
+      },
+      'iivi-f': {
+        label: 'ii - V - I en Fa Majeur',
+        bars: [
+          {
+            chordSymbol: 'Gm7',
+            rootPc: 7,
+            chordSemis: [0, 3, 7, 10],
+            scaleName: 'Dorien de Sol',
+            scaleRootPc: 7,
+            scaleSemis: [0, 2, 3, 5, 7, 9, 10],
+          },
+          {
+            chordSymbol: 'C7',
+            rootPc: 0,
+            chordSemis: [0, 4, 7, 10],
+            scaleName: 'Mixolydien de Do',
+            scaleRootPc: 0,
+            scaleSemis: [0, 2, 4, 5, 7, 9, 10],
+          },
+          {
+            chordSymbol: 'Fmaj7',
+            rootPc: 5,
+            chordSemis: [0, 4, 7, 11],
+            scaleName: 'Joue Fa Majeur',
+            scaleRootPc: 5,
+            scaleSemis: [0, 2, 4, 5, 7, 9, 11],
+          },
+          {
+            chordSymbol: 'Fmaj7',
+            rootPc: 5,
+            chordSemis: [0, 4, 7, 11],
+            scaleName: 'Fa Majeur (Ionien)',
+            scaleRootPc: 5,
+            scaleSemis: [0, 2, 4, 5, 7, 9, 11],
+          },
+        ],
+      },
+      'iivi-bb': {
+        label: 'ii - V - I en Si♭ Majeur',
+        bars: [
+          {
+            chordSymbol: 'Cm7',
+            rootPc: 0,
+            chordSemis: [0, 3, 7, 10],
+            scaleName: 'Dorien de Do',
+            scaleRootPc: 0,
+            scaleSemis: [0, 2, 3, 5, 7, 9, 10],
+          },
+          {
+            chordSymbol: 'F7',
+            rootPc: 5,
+            chordSemis: [0, 4, 7, 10],
+            scaleName: 'Mixolydien de Fa',
+            scaleRootPc: 5,
+            scaleSemis: [0, 2, 4, 5, 7, 9, 10],
+          },
+          {
+            chordSymbol: 'Bbmaj7',
+            rootPc: 10,
+            chordSemis: [0, 4, 7, 11],
+            scaleName: 'Joue Si♭ Majeur',
+            scaleRootPc: 10,
+            scaleSemis: [0, 2, 4, 5, 7, 9, 11],
+          },
+          {
+            chordSymbol: 'Eb7 / Abmaj7',
+            rootPc: 8,
+            chordSemis: [0, 4, 7, 11],
+            scaleName: 'Joue La♭ Majeur',
+            scaleRootPc: 8,
+            scaleSemis: [0, 2, 4, 5, 7, 9, 11],
+          },
+        ],
+      },
+      'autumn-minor': {
+        label: 'Cadence Autumn / Sol Majeur',
+        bars: [
+          {
+            chordSymbol: 'Am7',
+            rootPc: 9,
+            chordSemis: [0, 3, 7, 10],
+            scaleName: 'Dorien de La',
+            scaleRootPc: 9,
+            scaleSemis: [0, 2, 3, 5, 7, 9, 10],
+          },
+          {
+            chordSymbol: 'D7',
+            rootPc: 2,
+            chordSemis: [0, 4, 7, 10],
+            scaleName: 'Mixolydien de Ré',
+            scaleRootPc: 2,
+            scaleSemis: [0, 2, 4, 5, 7, 9, 10],
+          },
+          {
+            chordSymbol: 'Gmaj7',
+            rootPc: 7,
+            chordSemis: [0, 4, 7, 11],
+            scaleName: 'Joue Sol Majeur',
+            scaleRootPc: 7,
+            scaleSemis: [0, 2, 4, 5, 7, 9, 11],
+          },
+          {
+            chordSymbol: 'Cmaj7',
+            rootPc: 0,
+            chordSemis: [0, 4, 7, 11],
+            scaleName: 'Lydien de Do',
+            scaleRootPc: 0,
+            scaleSemis: [0, 2, 4, 6, 7, 9, 11],
+          },
+        ],
+      },
+      'rhythm-a': {
+        label: 'Rhythm Changes (Section A)',
+        bars: [
+          {
+            chordSymbol: 'Bbmaj7',
+            rootPc: 10,
+            chordSemis: [0, 4, 7, 11],
+            scaleName: 'Joue Si♭ Majeur',
+            scaleRootPc: 10,
+            scaleSemis: [0, 2, 4, 5, 7, 9, 11],
+          },
+          {
+            chordSymbol: 'G7',
+            rootPc: 7,
+            chordSemis: [0, 4, 7, 10],
+            scaleName: 'Altéré de Sol',
+            scaleRootPc: 7,
+            scaleSemis: [0, 1, 3, 4, 6, 8, 10],
+          },
+          {
+            chordSymbol: 'Cm7',
+            rootPc: 0,
+            chordSemis: [0, 3, 7, 10],
+            scaleName: 'Dorien de Do',
+            scaleRootPc: 0,
+            scaleSemis: [0, 2, 3, 5, 7, 9, 10],
+          },
+          {
+            chordSymbol: 'F7',
+            rootPc: 5,
+            chordSemis: [0, 4, 7, 10],
+            scaleName: 'Mixolydien de Fa',
+            scaleRootPc: 5,
+            scaleSemis: [0, 2, 4, 5, 7, 9, 10],
+          },
+        ],
+      },
+      'modal-dorian': {
+        label: 'Vamp Modal Dorien (Dm9 → G13)',
+        bars: [
+          {
+            chordSymbol: 'Dm9',
+            rootPc: 2,
+            chordSemis: [0, 3, 7, 10],
+            scaleName: 'Dorien de Ré',
+            scaleRootPc: 2,
+            scaleSemis: [0, 2, 3, 5, 7, 9, 10],
+          },
+          {
+            chordSymbol: 'Dm9',
+            rootPc: 2,
+            chordSemis: [0, 3, 7, 10],
+            scaleName: 'Joue Ré Dorien',
+            scaleRootPc: 2,
+            scaleSemis: [0, 2, 3, 5, 7, 9, 10],
+          },
+          {
+            chordSymbol: 'G13',
+            rootPc: 7,
+            chordSemis: [0, 4, 7, 10],
+            scaleName: 'Mixolydien de Sol',
+            scaleRootPc: 7,
+            scaleSemis: [0, 2, 4, 5, 7, 9, 10],
+          },
+          {
+            chordSymbol: 'G13',
+            rootPc: 7,
+            chordSemis: [0, 4, 7, 10],
+            scaleName: 'Joue Mi♭ Majeur',
+            scaleRootPc: 3,
+            scaleSemis: [0, 2, 4, 5, 7, 9, 11],
+          },
+        ],
+      },
+    };
+
+    // -------------------------------------------------------------------------
+    // 2. SYNTHÉTISEUR WEB AUDIO API (PIANO RHODES, BASSE, PULSE)
+    // -------------------------------------------------------------------------
+    class JazzAudioEngine {
+      constructor() {
+        this.ctx = null;
+        this.masterGain = null;
+      }
+
+      ensureContext() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return null;
+          this.ctx = new AudioCtx();
+          this.masterGain = this.ctx.createGain();
+          this.masterGain.gain.value = 0.36;
+
+          // Léger compresseur pour éviter toute saturation lorsqu'on joue des accords
+          const compressor = this.ctx.createDynamicsCompressor();
+          compressor.threshold.value = -14;
+          compressor.knee.value = 18;
+          compressor.ratio.value = 4;
+          compressor.attack.value = 0.005;
+          compressor.release.value = 0.18;
+
+          this.masterGain.connect(compressor);
+          compressor.connect(this.ctx.destination);
+        }
+        if (this.ctx.state === 'suspended') {
+          this.ctx.resume().catch(() => {});
+        }
+        return this.ctx;
+      }
+
+      midiToFreq(midi) {
+        return 440 * Math.pow(2, (midi - 69) / 12);
+      }
+
+      /**
+       * Joue une note type piano électrique Rhodes (fondamentale + harmonique douce + tine).
+       */
+      playRhodesNote(midi, duration = 0.9, velocity = 0.75) {
+        const ctx = this.ensureContext();
+        if (!ctx) return;
+
+        const now = ctx.currentTime;
+        const freq = this.midiToFreq(midi);
+        const amp = Math.min(1, Math.max(0.05, velocity)) * 0.22;
+
+        // Osc 1 : fondamentale triangle/sine
+        const osc1 = ctx.createOscillator();
+        osc1.type = 'sine';
+        osc1.frequency.setValueAtTime(freq, now);
+
+        // Osc 2 : harmonique chaude (2e harmonique atténuée)
+        const osc2 = ctx.createOscillator();
+        osc2.type = 'triangle';
+        osc2.frequency.setValueAtTime(freq * 2, now);
+
+        // Filtre passe-bas doux
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(Math.min(4200, freq * 5.5), now);
+        filter.frequency.exponentialRampToValueAtTime(Math.max(350, freq * 1.4), now + duration);
+
+        const gain1 = ctx.createGain();
+        gain1.gain.setValueAtTime(0.001, now);
+        gain1.gain.linearRampToValueAtTime(amp, now + 0.012);
+        gain1.gain.exponentialRampToValueAtTime(0.0008, now + duration);
+
+        const gain2 = ctx.createGain();
+        gain2.gain.setValueAtTime(0.001, now);
+        gain2.gain.linearRampToValueAtTime(amp * 0.28, now + 0.008);
+        gain2.gain.exponentialRampToValueAtTime(0.0005, now + Math.min(duration, 0.45));
+
+        osc1.connect(gain1);
+        osc2.connect(gain2);
+        gain1.connect(filter);
+        gain2.connect(filter);
+        filter.connect(this.masterGain);
+
+        osc1.start(now);
+        osc2.start(now);
+        osc1.stop(now + duration + 0.05);
+        osc2.stop(now + duration + 0.05);
+      }
+
+      /**
+       * Joue un accord (tableau de numéros MIDI) avec un léger arpège naturel.
+       */
+      playChord(midis, duration = 1.35) {
+        if (!Array.isArray(midis) || midis.length === 0) return;
+        midis.forEach((m, idx) => {
+          setTimeout(() => {
+            this.playRhodesNote(m, duration, 0.7);
+          }, idx * 28);
+        });
+      }
+
+      /**
+       * Joue une note de contrebasse / basse walking chaude.
+       */
+      playBassNote(midi, duration = 0.48) {
+        const ctx = this.ensureContext();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const freq = this.midiToFreq(midi);
+
+        const osc = ctx.createOscillator();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, now);
+
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(520, now);
+        filter.frequency.exponentialRampToValueAtTime(140, now + duration);
+
+        const gain = ctx.createGain();
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.34, now + 0.018);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+        osc.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.masterGain);
+
+        osc.start(now);
+        osc.stop(now + duration + 0.04);
+      }
+
+      /**
+       * Joue un clic de métronome ou un petit coup de ride/pulse.
+       */
+      playClick(isAccent = false, isRide = false) {
+        const ctx = this.ensureContext();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+
+        if (isRide) {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(isAccent ? 1480 : 1240, now);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(isAccent ? 0.08 : 0.055, now + 0.004);
+          gain.gain.exponentialRampToValueAtTime(0.0005, now + 0.09);
+          osc.connect(gain);
+          gain.connect(this.masterGain);
+          osc.start(now);
+          osc.stop(now + 0.1);
+        } else {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(isAccent ? 1050 : 780, now);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(isAccent ? 0.16 : 0.1, now + 0.003);
+          gain.gain.exponentialRampToValueAtTime(0.0005, now + 0.065);
+          osc.connect(gain);
+          gain.connect(this.masterGain);
+          osc.start(now);
+          osc.stop(now + 0.075);
+        }
+      }
+    }
+
+    const audio = new JazzAudioEngine();
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const colors = {
+        info: 'bg-slate-800/95 border-slate-600 text-slate-100',
+        success: 'bg-emerald-950/95 border-emerald-500/60 text-emerald-200',
+        warn: 'bg-amber-950/95 border-amber-500/60 text-amber-200',
+      };
+      el.className = `px-4 py-2.5 rounded-xl border text-xs font-medium shadow-xl backdrop-blur-md transition-all ${colors[type] || colors.info}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(6px)';
+        setTimeout(() => el.remove(), 220);
+      }, 2600);
+    }
+
+    // -------------------------------------------------------------------------
+    // ÉTAT GLOBAL DE L'APPLICATION
+    // -------------------------------------------------------------------------
+    const state = {
+      activeMode: 'voicings', // 'voicings' | 'impro'
+      baseOctave: 3, // Clavier affiche de C(baseOctave) à E(baseOctave+2)
+      activeMidis: new Set(), // Notes actuellement tenues (MIDI, clavier virtuel, PC)
+      midiInputs: [],
+      selectedMidiId: '',
+
+      // Mode 1 : Coach de Voicings
+      voicings: {
+        exerciseMode: 'single', // 'single' | 'iivi-rootless' | 'iivi-standard'
+        keyFilter: 'ALL',
+        styleFilter: 'mix',
+        bpm: 84,
+        autoRamp: true,
+        autoAdvance: true,
+        showHint: false,
+        metroRunning: false,
+        metroTimer: null,
+        beatIndex: 0,
+        currentChord: null,
+        iiviQueue: [],
+        iiviIndex: 0,
+        iiviKeyPc: 0,
+        solvedCurrent: false,
+        streak: 0,
+        solvedCount: 0,
+        attemptsCount: 0,
+        hitsCount: 0,
+      },
+
+      // Mode 2 : Coach d'Impro
+      impro: {
+        progressionKey: 'iivi-c',
+        compStyle: 'both',
+        bpm: 108,
+        running: false,
+        timer: null,
+        barIndex: 0,
+        beatIndex: 0, // 0..3 (0 et 2 = temps forts 1 et 3)
+        strongNotesTotal: 0,
+        strongChordToneHits: 0,
+        scaleNotesTotal: 0,
+        inScaleHits: 0,
+        history: [], // { name, isStrong, status: 'chord'|'scale'|'out' }
+      },
+    };
+
+    // -------------------------------------------------------------------------
+    // 3. CLAVIER INTERACTIF (TACTILE, SOURIS, CLAVIER PC & SURLIGNAGE)
+    // -------------------------------------------------------------------------
+    const WHITE_OFFSETS = [0, 2, 4, 5, 7, 9, 11];
+    const BLACK_AFTER_WHITE = { 0: 1, 1: 3, 3: 6, 4: 8, 5: 10 }; // index de touche blanche -> demi-ton dièse
+
+    function getDisplayedMidiRange() {
+      const startMidi = (state.baseOctave + 1) * 12; // C(baseOctave)
+      // 2 octaves et une quarte (15 touches blanches : C..E deux octaves plus haut)
+      const endMidi = startMidi + 28;
+      return { startMidi, endMidi };
+    }
+
+    function renderPianoKeyboard() {
+      const container = document.getElementById('piano-keyboard');
+      container.innerHTML = '';
+
+      const { startMidi, endMidi } = getDisplayedMidiRange();
+      const whiteMidis = [];
+      for (let m = startMidi; m <= endMidi; m++) {
+        if (![1, 3, 6, 8, 10].includes(m % 12)) {
+          whiteMidis.push(m);
+        }
+      }
+
+      const numWhite = whiteMidis.length;
+      const whiteWidthPct = 100 / numWhite;
+
+      whiteMidis.forEach((m, wIdx) => {
+        const wKey = document.createElement('div');
+        wKey.className = 'white-key flex items-end justify-center pb-2 cursor-pointer';
+        wKey.dataset.midi = String(m);
+
+        const label = document.createElement('span');
+        label.className = 'text-[10px] font-mono-num font-semibold text-slate-600 pointer-events-none';
+        label.textContent = midiToFrName(m, m % 12 === 0);
+        wKey.appendChild(label);
+
+        attachPointerKeyEvents(wKey, m);
+        container.appendChild(wKey);
+
+        // Ajoute une touche noire après certaines touches blanches si dans la plage
+        const blackSemi = BLACK_AFTER_WHITE[wIdx % 7];
+        if (blackSemi !== undefined) {
+          const octaveStart = Math.floor(m / 12) * 12;
+          const bMidi = octaveStart + blackSemi;
+          if (bMidi <= endMidi) {
+            const bKey = document.createElement('div');
+            bKey.className = 'black-key cursor-pointer';
+            bKey.dataset.midi = String(bMidi);
+            const widthPct = whiteWidthPct * 0.62;
+            const leftPct = (wIdx + 1) * whiteWidthPct - widthPct / 2;
+            bKey.style.width = `${widthPct}%`;
+            bKey.style.left = `${leftPct}%`;
+            attachPointerKeyEvents(bKey, bMidi);
+            container.appendChild(bKey);
+          }
+        }
+      });
+
+      document.getElementById('octave-range-label').textContent =
+        `${midiToFrName(startMidi, true)} – ${midiToFrName(endMidi, true)}`;
+
+      refreshKeyboardHighlights();
+    }
+
+    function attachPointerKeyEvents(el, midi) {
+      el.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        el.setPointerCapture(e.pointerId);
+        handleNoteOn(midi, 'pointer');
+      });
+      const release = (e) => {
+        if (state.activeMidis.has(midi)) {
+          handleNoteOff(midi);
+        }
+      };
+      el.addEventListener('pointerup', release);
+      el.addEventListener('pointercancel', release);
+    }
+
+    /**
+     * Met à jour l'apparence visuelle des touches du clavier selon le mode actif,
+     * les notes pressées, les notes cibles (indice) ou la gamme/accord en cours.
+     */
+    function refreshKeyboardHighlights() {
+      const keyEls = document.querySelectorAll('#piano-keyboard [data-midi]');
+      const vState = state.voicings;
+      const iState = state.impro;
+
+      const targetPcs = new Set(vState.currentChord?.targetPcs || []);
+      const activeProg = IMPRO_PROGRESSIONS[iState.progressionKey];
+      const currentBar = activeProg?.bars[iState.barIndex % activeProg.bars.length];
+
+      const improChordPcs = new Set(
+        currentBar ? currentBar.chordSemis.map(s => pcFromRoot(currentBar.rootPc, s)) : []
+      );
+      const improScalePcs = new Set(
+        currentBar ? currentBar.scaleSemis.map(s => pcFromRoot(currentBar.scaleRootPc, s)) : []
+      );
+
+      keyEls.forEach((el) => {
+        const midi = parseInt(el.dataset.midi, 10);
+        const pc = ((midi % 12) + 12) % 12;
+        const isBlack = el.classList.contains('black-key');
+        const isPressed = state.activeMidis.has(midi);
+
+        // Nettoyage des classes dynamiques
+        el.classList.remove(
+          'pressed',
+          'key-target-white', 'key-target-black',
+          'key-chordtone-white', 'key-chordtone-black',
+          'key-scaletone-white', 'key-scaletone-black',
+          'key-hit-good-white', 'key-hit-good-black',
+          'key-hit-warn-white', 'key-hit-warn-black'
+        );
+
+        if (isPressed) {
+          el.classList.add('pressed');
+        }
+
+        if (state.activeMode === 'voicings') {
+          if (isPressed && targetPcs.has(pc)) {
+            el.classList.add(isBlack ? 'key-hit-good-black' : 'key-hit-good-white');
+          } else if (isPressed && !targetPcs.has(pc)) {
+            el.classList.add(isBlack ? 'key-hit-warn-black' : 'key-hit-warn-white');
+          } else if (vState.showHint && targetPcs.has(pc)) {
+            el.classList.add(isBlack ? 'key-target-black' : 'key-target-white');
+          }
+        } else if (state.activeMode === 'impro') {
+          if (isPressed && improChordPcs.has(pc)) {
+            el.classList.add(isBlack ? 'key-hit-good-black' : 'key-hit-good-white');
+          } else if (isPressed && improScalePcs.has(pc)) {
+            el.classList.add(isBlack ? 'key-hit-good-black' : 'key-hit-good-white');
+          } else if (isPressed) {
+            el.classList.add(isBlack ? 'key-hit-warn-black' : 'key-hit-warn-white');
+          } else if (improChordPcs.has(pc)) {
+            el.classList.add(isBlack ? 'key-chordtone-black' : 'key-chordtone-white');
+          } else if (improScalePcs.has(pc)) {
+            el.classList.add(isBlack ? 'key-scaletone-black' : 'key-scaletone-white');
+          }
+        }
+      });
+
+      const readout = document.getElementById('active-midi-readout');
+      if (state.activeMidis.size === 0) {
+        readout.textContent = 'Notes actives : —';
+      } else {
+        const names = Array.from(state.activeMidis)
+          .sort((a, b) => a - b)
+          .map(m => midiToFrName(m, true));
+        readout.textContent = `Notes actives : ${names.join(' · ')}`;
+      }
+    }
+
+    // Raccourcis clavier d'ordinateur (style piano sur rangée ASDF + rangée supérieure)
+    const PC_KEY_MAP = {
+      KeyA: 0,  // Do
+      KeyW: 1,  // Do#
+      KeyS: 2,  // Ré
+      KeyE: 3,  // Ré#
+      KeyD: 4,  // Mi
+      KeyF: 5,  // Fa
+      KeyT: 6,  // Fa#
+      KeyG: 7,  // Sol
+      KeyY: 8,  // Sol#
+      KeyH: 9,  // La
+      KeyU: 10, // La#
+      KeyJ: 11, // Si
+      KeyK: 12, // Do (+1 oct)
+      KeyO: 13, // Do# (+1 oct)
+      KeyL: 14, // Ré (+1 oct)
+      KeyP: 15, // Ré# (+1 oct)
+    };
+    const pcHeldCodes = new Map();
+
+    window.addEventListener('keydown', (e) => {
+      if (['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement?.tagName)) return;
+      if (e.repeat) return;
+      const offset = PC_KEY_MAP[e.code];
+      if (offset !== undefined) {
+        const midi = (state.baseOctave + 1) * 12 + offset;
+        pcHeldCodes.set(e.code, midi);
+        handleNoteOn(midi, 'pc');
+      }
+    });
+
+    window.addEventListener('keyup', (e) => {
+      if (pcHeldCodes.has(e.code)) {
+        const midi = pcHeldCodes.get(e.code);
+        pcHeldCodes.delete(e.code);
+        handleNoteOff(midi);
+      }
+    });
+
+    // -------------------------------------------------------------------------
+    // GESTION CENTRALISÉE NOTE ON / NOTE OFF
+    // -------------------------------------------------------------------------
+    function handleNoteOn(midi, source = 'midi', velocity = 0.8) {
+      if (midi < 0 || midi > 127) return;
+      state.activeMidis.add(midi);
+      audio.playRhodesNote(midi, 1.1, velocity);
+      refreshKeyboardHighlights();
+
+      if (state.activeMode === 'voicings') {
+        evaluateVoicingAttempt();
+      } else if (state.activeMode === 'impro') {
+        evaluateImproNote(midi);
+      }
+    }
+
+    function handleNoteOff(midi) {
+      state.activeMidis.delete(midi);
+      refreshKeyboardHighlights();
+
+      if (state.activeMode === 'voicings') {
+        evaluateVoicingAttempt();
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // 4. WEB MIDI API INTEGRATION
+    // -------------------------------------------------------------------------
+    let midiAccessInstance = null;
+
+    async function initWebMIDI() {
+      const dot = document.getElementById('midi-dot');
+      const statusText = document.getElementById('midi-status-text');
+      const helpMsg = document.getElementById('midi-help-message');
+      const selectEl = document.getElementById('midi-input-select');
+
+      if (!navigator.requestMIDIAccess) {
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400';
+        statusText.textContent = 'MIDI non supporté ici';
+        helpMsg.innerHTML =
+          '<span class="text-amber-400 font-semibold">Web MIDI indisponible dans ce navigateur :</span> Sur iPad, utilise <strong>MIDIWeb Browser</strong> ou un navigateur compatible Web MIDI, ou joue directement sur le <strong>clavier tactile</strong> et le <strong>clavier PC</strong>.';
+        return;
+      }
+
+      try {
+        midiAccessInstance = await navigator.requestMIDIAccess({ sysex: false });
+        midiAccessInstance.onstatechange = () => bindMIDIInputs(midiAccessInstance);
+        bindMIDIInputs(midiAccessInstance);
+      } catch (err) {
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-rose-500';
+        statusText.textContent = 'Accès MIDI refusé';
+        helpMsg.innerHTML =
+          '<span class="text-rose-400 font-semibold">Autorisation MIDI requise :</span> Autorise l\'accès MIDI dans ton navigateur ou utilise le clavier tactile / PC.';
+      }
+    }
+
+    function bindMIDIInputs(midiAccess) {
+      const dot = document.getElementById('midi-dot');
+      const statusText = document.getElementById('midi-status-text');
+      const helpMsg = document.getElementById('midi-help-message');
+      const selectEl = document.getElementById('midi-input-select');
+
+      const inputs = [];
+      midiAccess.inputs.forEach((input) => {
+        inputs.push(input);
+        input.onmidimessage = onMIDIMessage;
+      });
+
+      state.midiInputs = inputs;
+      selectEl.innerHTML = '<option value="">Toutes entrées MIDI</option>';
+      inputs.forEach((inp) => {
+        const opt = document.createElement('option');
+        opt.value = inp.id;
+        opt.textContent = inp.name || `Entrée MIDI ${inp.id}`;
+        selectEl.appendChild(opt);
+      });
+
+      if (inputs.length > 0) {
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse';
+        statusText.textContent = `MIDI connecté (${inputs[0].name || 'Clavier'})`;
+        helpMsg.innerHTML =
+          `<span class="text-emerald-400 font-semibold">Clavier MIDI prêt :</span> ${inputs.length} périphérique(s) détecté(s). Joue sur ton clavier pour une analyse en temps réel !`;
+      } else {
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400';
+        statusText.textContent = 'Aucun contrôleur MIDI';
+        helpMsg.innerHTML =
+          '<span class="text-amber-400 font-semibold">Aucun clavier MIDI détecté :</span> Branche ton clavier USB/Bluetooth (ou vérifie MIDIWeb Browser sur iPad). En attendant, clique/touche le clavier virtuel ou utilise ton clavier d\'ordinateur.';
+      }
+    }
+
+    function onMIDIMessage(event) {
+      if (state.selectedMidiId && event.currentTarget?.id !== state.selectedMidiId) {
+        return;
+      }
+      const data = event.data;
+      if (!data || data.length < 2) return;
+
+      const cmd = data[0] & 0xf0;
+      const note = data[1];
+      const velocity = data.length > 2 ? data[2] / 127 : 0.8;
+
+      if (cmd === 0x90 && velocity > 0) {
+        handleNoteOn(note, 'midi', velocity);
+      } else if (cmd === 0x80 || (cmd === 0x90 && velocity === 0)) {
+        handleNoteOff(note);
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // 5. MODE 1 : COACH DE VOICINGS JAZZ
+    // -------------------------------------------------------------------------
+    function setupNextVoicingTarget(advanceProgression = true) {
+      const v = state.voicings;
+      v.solvedCurrent = false;
+      v.showHint = false;
+      document.getElementById('hint-btn-label').textContent = 'Indice';
+
+      if (v.exerciseMode === 'single') {
+        document.getElementById('iivi-stepper').classList.add('hidden');
+        const pool = generateSingleChordPool(v.keyFilter, v.styleFilter);
+        const pick = pool[Math.floor(Math.random() * pool.length)];
+        v.currentChord = pick;
+      } else {
+        // Mode ii - V - I (rootless ou standard)
+        document.getElementById('iivi-stepper').classList.remove('hidden');
+        const isRootless = v.exerciseMode === 'iivi-rootless';
+
+        if (advanceProgression && (v.iiviQueue.length === 0 || v.iiviIndex >= v.iiviQueue.length)) {
+          const keyPc =
+            v.keyFilter === 'ALL'
+              ? Math.floor(Math.random() * 12)
+              : parseInt(v.keyFilter, 10);
+          v.iiviKeyPc = keyPc;
+          v.iiviQueue = generateIiVIPeriod(keyPc, isRootless);
+          v.iiviIndex = 0;
+
+          // Augmente légèrement le BPM à chaque cycle ii-V-I complété si activé
+          if (v.autoRamp && v.solvedCount > 0) {
+            bumpVoicingBpm(2);
+          }
+        }
+
+        v.currentChord = v.iiviQueue[v.iiviIndex] || generateIiVIPeriod(0, isRootless)[0];
+        renderIiVIStepper();
+      }
+
+      renderTargetVoicingCard();
+      evaluateVoicingAttempt();
+      refreshKeyboardHighlights();
+    }
+
+    function bumpVoicingBpm(delta) {
+      const v = state.voicings;
+      const slider = document.getElementById('voicing-bpm-slider');
+      const next = Math.min(180, Math.max(45, v.bpm + delta));
+      v.bpm = next;
+      slider.value = String(next);
+      document.getElementById('voicing-bpm-display').textContent = `${next} BPM`;
+      if (v.metroRunning) {
+        restartVoicingMetronome();
+      }
+      showToast(`Tempo ajusté à ${next} BPM`, 'info');
+    }
+
+    function renderIiVIStepper() {
+      const v = state.voicings;
+      const container = document.getElementById('iivi-steps-container');
+      const labels = ['ii', 'V', 'I'];
+      container.innerHTML = '';
+
+      v.iiviQueue.forEach((ch, idx) => {
+        const isCurrent = idx === v.iiviIndex;
+        const isDone = idx < v.iiviIndex;
+        const card = document.createElement('div');
+        card.className = `rounded-xl px-3 py-2 border text-xs flex items-center justify-between ${
+          isCurrent
+            ? 'bg-amber-500/20 border-amber-400 text-white font-bold'
+            : isDone
+            ? 'bg-emerald-950/50 border-emerald-500/40 text-emerald-300'
+            : 'bg-studio-card/60 border-studio-border text-slate-400'
+        }`;
+        card.innerHTML = `<span class="font-mono-num opacity-80">${labels[idx]}</span><span>${ch.symbol}</span>`;
+        container.appendChild(card);
+      });
+    }
+
+    function renderTargetVoicingCard() {
+      const ch = state.voicings.currentChord;
+      if (!ch) return;
+
+      document.getElementById('target-voicing-badge').textContent = ch.styleLabel;
+      document.getElementById('target-key-badge').textContent = `Fondamentale : ${NOTE_NAMES_FR[ch.rootPc]}`;
+      document.getElementById('target-chord-name').textContent = ch.symbol;
+
+      const noteNames = ch.targetMidis.map(m => midiToFrName(m, false));
+      document.getElementById('target-chord-formula').innerHTML =
+        `${ch.note} : <span class="font-mono-num text-amber-300">${noteNames.join(' - ')} (${ch.degrees.join(' - ')})</span>`;
+
+      const pillsContainer = document.getElementById('target-notes-pills');
+      pillsContainer.innerHTML = '';
+
+      ch.targetMidis.forEach((m, idx) => {
+        const pill = document.createElement('span');
+        pill.dataset.targetPc = String(((m % 12) + 12) % 12);
+        pill.className =
+          'target-pill px-3 py-1.5 rounded-xl text-xs font-mono-num font-semibold bg-slate-800/90 text-slate-200 border border-slate-700 transition';
+        pill.textContent = state.voicings.showHint
+          ? `${midiToFrName(m, true)} · ${ch.degrees[idx]}`
+          : `? · ${ch.degrees[idx]}`;
+        pillsContainer.appendChild(pill);
+      });
+
+      document.getElementById('target-hint-status').textContent = state.voicings.showHint
+        ? 'Notes surlignées sur le clavier'
+        : 'Indice masqué (clique sur « Indice » pour surligner)';
+    }
+
+    function toggleVoicingHint() {
+      const v = state.voicings;
+      v.showHint = !v.showHint;
+      document.getElementById('hint-btn-label').textContent = v.showHint ? 'Masquer indice' : 'Indice';
+      renderTargetVoicingCard();
+      evaluateVoicingAttempt();
+      refreshKeyboardHighlights();
+    }
+
+    /**
+     * Analyse les notes actuellement jouées par rapport au voicing cible.
+     * Valide lorsque toutes les pitch classes cibles sont présentes (avec tolérance d'octave).
+     */
+    function evaluateVoicingAttempt() {
+      const v = state.voicings;
+      const ch = v.currentChord;
+      if (!ch) return;
+
+      const heldMidis = Array.from(state.activeMidis).sort((a, b) => a - b);
+      const heldPcs = new Set(heldMidis.map(m => ((m % 12) + 12) % 12));
+      const targetPcs = ch.targetPcs;
+
+      const detectedListEl = document.getElementById('detected-notes-list');
+      const diagMissingEl = document.getElementById('diag-missing');
+      const diagExtraEl = document.getElementById('diag-extra');
+      const boxEl = document.getElementById('voicing-validation-box');
+      const titleEl = document.getElementById('voicing-validation-title');
+      const detailEl = document.getElementById('voicing-validation-detail');
+
+      if (heldMidis.length === 0) {
+        detectedListEl.innerHTML = '<span class="text-xs text-slate-500 italic">Aucune note active</span>';
+        diagMissingEl.textContent = targetPcs.map(pc => NOTE_NAMES_FR[pc]).join(', ');
+        diagExtraEl.textContent = '—';
+        if (!v.solvedCurrent) {
+          boxEl.className = 'rounded-xl p-3.5 border border-slate-700 bg-studio-card/90 transition-all';
+          titleEl.className = 'text-sm font-bold text-slate-200';
+          titleEl.textContent = 'En attente de ton accord...';
+          detailEl.textContent = `Joue les ${targetPcs.length} notes du voicing ${ch.symbol} (toutes octaves acceptées).`;
+        }
+        return;
+      }
+
+      // Affiche chaque note tenue avec son intervalle relatif à la fondamentale de l'accord
+      detectedListEl.innerHTML = '';
+      heldMidis.forEach((m) => {
+        const pc = ((m % 12) + 12) % 12;
+        const semiFromRoot = (((pc - ch.rootPc) % 12) + 12) % 12;
+        const intervalStr = INTERVAL_LABELS[semiFromRoot] || '';
+        const isGood = targetPcs.includes(pc);
+
+        const badge = document.createElement('span');
+        badge.className = `px-2.5 py-1 rounded-lg text-xs font-mono-num font-semibold border ${
+          isGood
+            ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40'
+            : 'bg-rose-500/15 text-rose-300 border-rose-500/40'
+        }`;
+        badge.textContent = `${midiToFrName(m, true)} (${intervalStr})`;
+        detectedListEl.appendChild(badge);
+      });
+
+      const missingPcs = targetPcs.filter(pc => !heldPcs.has(pc));
+      const extraPcs = Array.from(heldPcs).filter(pc => !targetPcs.includes(pc));
+
+      diagMissingEl.textContent = missingPcs.length > 0 ? missingPcs.map(pc => NOTE_NAMES_FR[pc]).join(', ') : 'Aucune ✓';
+      diagExtraEl.textContent = extraPcs.length > 0 ? extraPcs.map(pc => NOTE_NAMES_FR[pc]).join(', ') : 'Aucune ✓';
+
+      // Mise à jour des pastilles cibles si indice actif
+      document.querySelectorAll('.target-pill').forEach((pill) => {
+        const tPc = parseInt(pill.dataset.targetPc, 10);
+        if (heldPcs.has(tPc)) {
+          pill.className =
+            'target-pill px-3 py-1.5 rounded-xl text-xs font-mono-num font-bold bg-emerald-500/20 text-emerald-200 border border-emerald-400/50 transition';
+        }
+      });
+
+      // Validation complète : toutes les notes cibles jouées et aucune note hors voicing
+      if (missingPcs.length === 0 && extraPcs.length === 0 && !v.solvedCurrent) {
+        v.solvedCurrent = true;
+        v.streak += 1;
+        v.solvedCount += 1;
+        v.attemptsCount += 1;
+        v.hitsCount += 1;
+        updateVoicingStatsUI();
+
+        boxEl.className =
+          'rounded-xl p-3.5 border border-emerald-400/60 bg-emerald-950/45 transition-all';
+        titleEl.className = 'text-sm font-extrabold text-emerald-300';
+        titleEl.textContent = `✓ Bravo ! ${ch.symbol} validé !`;
+        detailEl.textContent = v.autoAdvance
+          ? 'Passage automatique à l\'accord suivant...'
+          : 'Clique sur « Suivant » pour continuer.';
+
+        if (v.autoAdvance) {
+          setTimeout(() => {
+            if (v.solvedCurrent) {
+              advanceVoicingStep();
+            }
+          }, 720);
+        }
+      } else if (!v.solvedCurrent && extraPcs.length > 0) {
+        boxEl.className =
+          'rounded-xl p-3.5 border border-rose-500/50 bg-rose-950/35 transition-all';
+        titleEl.className = 'text-sm font-bold text-rose-300';
+        titleEl.textContent = 'Note(s) en dehors du voicing';
+        detailEl.textContent = `Vérifie : ${extraPcs.map(pc => NOTE_NAMES_FR[pc]).join(', ')} ne fait pas partie de ce voicing.`;
+      } else if (!v.solvedCurrent && missingPcs.length > 0) {
+        boxEl.className =
+          'rounded-xl p-3.5 border border-amber-500/45 bg-amber-950/30 transition-all';
+        titleEl.className = 'text-sm font-bold text-amber-300';
+        titleEl.textContent = `Encore ${missingPcs.length} note(s) à ajouter`;
+        detailEl.textContent = v.showHint
+          ? `Manque : ${missingPcs.map(pc => NOTE_NAMES_FR[pc]).join(', ')}`
+          : 'Continue d\'ajouter les notes du voicing...';
+      }
+    }
+
+    function advanceVoicingStep() {
+      const v = state.voicings;
+      // Si l'utilisateur a relâché avant d'avoir validé, compte une tentative manquée
+      if (!v.solvedCurrent && state.activeMidis.size > 0) {
+        v.attemptsCount += 1;
+        v.streak = 0;
+        updateVoicingStatsUI();
+      }
+
+      if (v.exerciseMode === 'single') {
+        setupNextVoicingTarget(true);
+      } else {
+        v.iiviIndex += 1;
+        if (v.iiviIndex >= v.iiviQueue.length) {
+          setupNextVoicingTarget(true);
+        } else {
+          v.solvedCurrent = false;
+          v.showHint = false;
+          document.getElementById('hint-btn-label').textContent = 'Indice';
+          v.currentChord = v.iiviQueue[v.iiviIndex];
+          renderIiVIStepper();
+          renderTargetVoicingCard();
+          evaluateVoicingAttempt();
+          refreshKeyboardHighlights();
+        }
+      }
+    }
+
+    function updateVoicingStatsUI() {
+      const v = state.voicings;
+      document.getElementById('stat-streak').textContent = String(v.streak);
+      document.getElementById('stat-solved').textContent = String(v.solvedCount);
+      const acc = v.attemptsCount > 0 ? Math.round((v.hitsCount / v.attemptsCount) * 100) : 100;
+      document.getElementById('stat-accuracy').textContent = `${acc}%`;
+    }
+
+    function startVoicingMetronome() {
+      const v = state.voicings;
+      stopVoicingMetronome();
+      v.metroRunning = true;
+      v.beatIndex = 0;
+      document.getElementById('voicing-metro-label').textContent = 'Métronome : ON';
+      document.getElementById('btn-voicing-metro').classList.add('border-amber-400', 'text-amber-300');
+
+      const tick = () => {
+        const beat = v.beatIndex % 4;
+        audio.playClick(beat === 0, false);
+
+        const dots = document.querySelectorAll('#voicing-beat-dots [data-beat]');
+        dots.forEach((d, idx) => {
+          d.className = 'w-3 h-3 rounded-full transition-transform ' + (
+            idx === beat
+              ? (beat === 0 ? 'bg-amber-400 beat-active' : 'bg-cyan-400 beat-active')
+              : 'bg-slate-700'
+          );
+        });
+
+        v.beatIndex = (v.beatIndex + 1) % 4;
+      };
+
+      tick();
+      const intervalMs = (60 / v.bpm) * 1000;
+      v.metroTimer = setInterval(tick, intervalMs);
+    }
+
+    function stopVoicingMetronome() {
+      const v = state.voicings;
+      v.metroRunning = false;
+      if (v.metroTimer) {
+        clearInterval(v.metroTimer);
+        v.metroTimer = null;
+      }
+      document.getElementById('voicing-metro-label').textContent = 'Métronome : OFF';
+      document.getElementById('btn-voicing-metro').classList.remove('border-amber-400', 'text-amber-300');
+      document.querySelectorAll('#voicing-beat-dots [data-beat]').forEach((d) => {
+        d.className = 'w-3 h-3 rounded-full bg-slate-700';
+      });
+    }
+
+    function restartVoicingMetronome() {
+      if (state.voicings.metroRunning) {
+        startVoicingMetronome();
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // 6. MODE 2 : COACH D'IMPRO & BACKING TRACK ENGINE
+    // -------------------------------------------------------------------------
+    function renderImproGrid() {
+      const prog = IMPRO_PROGRESSIONS[state.impro.progressionKey];
+      const gridEl = document.getElementById('impro-bars-grid');
+      gridEl.innerHTML = '';
+
+      prog.bars.forEach((bar, idx) => {
+        const isActive = state.impro.running && idx === state.impro.barIndex % prog.bars.length;
+        const card = document.createElement('div');
+        card.className = `rounded-xl p-2.5 border transition ${
+          isActive
+            ? 'bg-cyan-500/20 border-cyan-400 shadow-sm shadow-cyan-500/20'
+            : 'bg-studio-card/75 border-studio-border/80'
+        }`;
+        card.innerHTML = `
+          <div class="flex items-center justify-between text-[11px] text-slate-400 font-mono-num">
+            <span>Mes. ${idx + 1}</span>
+            <span class="text-cyan-300 truncate max-w-[95px]">${bar.scaleName}</span>
+          </div>
+          <div class="text-sm font-extrabold text-white mt-0.5">${bar.chordSymbol}</div>
+        `;
+        gridEl.appendChild(card);
+      });
+    }
+
+    function renderImproActiveChordAndScale() {
+      const prog = IMPRO_PROGRESSIONS[state.impro.progressionKey];
+      const bar = prog.bars[state.impro.barIndex % prog.bars.length];
+
+      document.getElementById('impro-bar-counter').textContent = String((state.impro.barIndex % prog.bars.length) + 1);
+      document.getElementById('impro-current-chord').textContent = bar.chordSymbol;
+      document.getElementById('impro-recommended-scale').textContent = bar.scaleName;
+
+      const chordToneNames = bar.chordSemis.map(s => NOTE_NAMES_FR[pcFromRoot(bar.rootPc, s)]);
+      document.getElementById('impro-chord-tones-text').textContent =
+        `Notes d'accord (1, 3/♭3, 5, 7/♭7) : ${chordToneNames.join(' - ')}`;
+
+      const scaleToneNames = bar.scaleSemis.map(s => NOTE_NAMES_FR[pcFromRoot(bar.scaleRootPc, s)]);
+      document.getElementById('impro-scale-notes').textContent = scaleToneNames.join(' - ');
+
+      // Mise à jour du compteur de temps 1..4
+      document.querySelectorAll('#impro-beat-meter [data-ibeat]').forEach((el, idx) => {
+        const isCurrent = state.impro.running && idx === state.impro.beatIndex;
+        const isStrong = idx === 0 || idx === 2;
+        el.className = `py-1.5 rounded-lg text-center text-xs font-mono-num font-bold border transition ${
+          isCurrent
+            ? isStrong
+              ? 'bg-emerald-400 text-slate-950 border-emerald-200 scale-105'
+              : 'bg-cyan-400 text-slate-950 border-cyan-200 scale-105'
+            : isStrong
+            ? 'bg-slate-800/90 text-emerald-300 border-emerald-500/30'
+            : 'bg-slate-800/70 text-slate-400 border-slate-700'
+        }`;
+      });
+
+      renderImproGrid();
+      refreshKeyboardHighlights();
+    }
+
+    function startImproBackingTrack() {
+      stopImproBackingTrack();
+      const imp = state.impro;
+      imp.running = true;
+      imp.barIndex = 0;
+      imp.beatIndex = 0;
+
+      document.getElementById('impro-play-icon').textContent = '⏹';
+      document.getElementById('impro-play-label').textContent = 'Arrêter le Backing Track';
+      document.getElementById('btn-impro-toggle').className =
+        'px-5 py-2.5 rounded-xl bg-rose-500 hover:bg-rose-400 text-white font-extrabold text-sm shadow-lg shadow-rose-500/20 transition flex items-center gap-2';
+
+      const stepBeat = () => {
+        const prog = IMPRO_PROGRESSIONS[imp.progressionKey];
+        const bar = prog.bars[imp.barIndex % prog.bars.length];
+        const beat = imp.beatIndex; // 0, 1, 2, 3
+        const beatDurationSec = 60 / imp.bpm;
+
+        // 1. Pulse / Ride / Métronome
+        audio.playClick(beat === 0, true);
+
+        // 2. Basse walking sur les 4 temps
+        if (imp.compStyle === 'both' || imp.compStyle === 'bass') {
+          const bassOctaveMidi = 36 + bar.rootPc; // C2..B2
+          const walkChoices = [
+            bassOctaveMidi,
+            bassOctaveMidi + bar.chordSemis[1],
+            bassOctaveMidi + bar.chordSemis[2],
+            bassOctaveMidi + (beat === 3 ? 11 : bar.chordSemis[3] || 7),
+          ];
+          audio.playBassNote(walkChoices[beat], beatDurationSec * 0.92);
+        }
+
+        // 3. Comping Rhodes sur le temps 1 et le « et » du temps 2 (ou temps 1 et 3)
+        if ((imp.compStyle === 'both' || imp.compStyle === 'chords') && (beat === 0 || beat === 2)) {
+          const compMidis = bar.chordSemis.map(s => 48 + pcFromRoot(bar.rootPc, s));
+          audio.playChord(compMidis, beatDurationSec * 1.65);
+        }
+
+        renderImproActiveChordAndScale();
+
+        // Avance le temps / la mesure
+        imp.beatIndex += 1;
+        if (imp.beatIndex >= 4) {
+          imp.beatIndex = 0;
+          imp.barIndex = (imp.barIndex + 1) % prog.bars.length;
+        }
+      };
+
+      stepBeat();
+      imp.timer = setInterval(stepBeat, (60 / imp.bpm) * 1000);
+    }
+
+    function stopImproBackingTrack() {
+      const imp = state.impro;
+      imp.running = false;
+      if (imp.timer) {
+        clearInterval(imp.timer);
+        imp.timer = null;
+      }
+      document.getElementById('impro-play-icon').textContent = '▶';
+      document.getElementById('impro-play-label').textContent = 'Lancer le Backing Track';
+      document.getElementById('btn-impro-toggle').className =
+        'px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm shadow-lg shadow-emerald-500/20 transition flex items-center gap-2';
+      renderImproActiveChordAndScale();
+    }
+
+    /**
+     * Analyse une note jouée en mode Coach d'Impro :
+     * - Vérifie si elle est dans la gamme conseillée
+     * - Vérifie si elle est jouée sur un temps fort (temps 1 ou temps 3 -> beatIndex 0 ou 2)
+     *   et si elle tombe sur une note d'accord (1, 3, 5, 7).
+     */
+    function evaluateImproNote(midi) {
+      const imp = state.impro;
+      const prog = IMPRO_PROGRESSIONS[imp.progressionKey];
+      const bar = prog.bars[imp.barIndex % prog.bars.length];
+
+      const pc = ((midi % 12) + 12) % 12;
+      const noteName = midiToFrName(midi, false);
+      const beatNumber = imp.beatIndex + 1;
+      const isStrongBeat = imp.beatIndex === 0 || imp.beatIndex === 2; // Temps 1 ou 3
+
+      const chordPcs = new Set(bar.chordSemis.map(s => pcFromRoot(bar.rootPc, s)));
+      const scalePcs = new Set(bar.scaleSemis.map(s => pcFromRoot(bar.scaleRootPc, s)));
+
+      const isChordTone = chordPcs.has(pc);
+      const isInScale = scalePcs.has(pc);
+
+      imp.scaleNotesTotal += 1;
+      if (isInScale) {
+        imp.inScaleHits += 1;
+      }
+
+      if (isStrongBeat) {
+        imp.strongNotesTotal += 1;
+        if (isChordTone) {
+          imp.strongChordToneHits += 1;
+        }
+      }
+
+      const boxEl = document.getElementById('impro-feedback-box');
+      const titleEl = document.getElementById('impro-feedback-title');
+      const detailEl = document.getElementById('impro-feedback-detail');
+
+      let historyStatus = 'scale';
+
+      if (!isInScale) {
+        historyStatus = 'out';
+        boxEl.className = 'rounded-xl p-3.5 border border-rose-500/50 bg-rose-950/35 transition-all';
+        titleEl.className = 'text-sm font-bold text-rose-300';
+        titleEl.textContent = `Hors gamme (${noteName}) sur le temps ${beatNumber}`;
+        detailEl.textContent = `Conseil : reste sur ${bar.scaleName} ou vise une résolution chromatique vers une note d'accord.`;
+      } else if (isStrongBeat && isChordTone) {
+        historyStatus = 'chord';
+        boxEl.className = 'rounded-xl p-3.5 border border-emerald-400/60 bg-emerald-950/45 transition-all';
+        titleEl.className = 'text-sm font-extrabold text-emerald-300';
+        titleEl.textContent = `★ Temps fort (${beatNumber}) : Note d'accord (${noteName}) !`;
+        detailEl.textContent = `Super ancrage harmonique sur ${bar.chordSymbol} !`;
+      } else if (isStrongBeat && !isChordTone) {
+        historyStatus = 'scale';
+        boxEl.className = 'rounded-xl p-3.5 border border-amber-400/55 bg-amber-950/35 transition-all';
+        titleEl.className = 'text-sm font-bold text-amber-300';
+        titleEl.textContent = `Temps fort (${beatNumber}) : Tension / Couleur (${noteName})`;
+        detailEl.textContent = `Dans ${bar.scaleName}, mais ce n'est pas une note d'accord (1, 3, 5, 7) de ${bar.chordSymbol}.`;
+      } else {
+        historyStatus = isChordTone ? 'chord' : 'scale';
+        boxEl.className = 'rounded-xl p-3.5 border border-cyan-400/50 bg-cyan-950/35 transition-all';
+        titleEl.className = 'text-sm font-bold text-cyan-300';
+        titleEl.textContent = `Temps ${beatNumber} : ${noteName} (${isChordTone ? "Note d'accord" : 'Note de passage / gamme'})`;
+        detailEl.textContent = `Cohérent avec ${bar.scaleName} sur ${bar.chordSymbol}.`;
+      }
+
+      imp.history.unshift({
+        name: noteName,
+        isStrong: isStrongBeat,
+        status: historyStatus,
+      });
+      if (imp.history.length > 10) imp.history.pop();
+
+      renderImproStatsAndHistory();
+    }
+
+    function renderImproStatsAndHistory() {
+      const imp = state.impro;
+      const strongPct =
+        imp.strongNotesTotal > 0
+          ? `${Math.round((imp.strongChordToneHits / imp.strongNotesTotal) * 100)}%`
+          : '—%';
+      const scalePct =
+        imp.scaleNotesTotal > 0
+          ? `${Math.round((imp.inScaleHits / imp.scaleNotesTotal) * 100)}%`
+          : '—%';
+
+      document.getElementById('impro-strong-rate').textContent = strongPct;
+      document.getElementById('impro-inscale-rate').textContent = scalePct;
+
+      const histEl = document.getElementById('impro-note-history');
+      if (imp.history.length === 0) {
+        histEl.innerHTML = '<span class="text-xs text-slate-500 italic">Aucune note jouée pour l\'instant</span>';
+        return;
+      }
+
+      histEl.innerHTML = '';
+      imp.history.forEach((item) => {
+        const badge = document.createElement('span');
+        const cls =
+          item.status === 'chord'
+            ? 'bg-emerald-500/20 text-emerald-200 border-emerald-400/50'
+            : item.status === 'scale'
+            ? 'bg-violet-500/20 text-violet-200 border-violet-400/40'
+            : 'bg-rose-500/20 text-rose-200 border-rose-400/50';
+        badge.className = `px-2 py-1 rounded-lg text-xs font-mono-num font-semibold border ${cls}`;
+        badge.textContent = `${item.isStrong ? '★ ' : ''}${item.name}`;
+        histEl.appendChild(badge);
+      });
+    }
+
+    // -------------------------------------------------------------------------
+    // 7. NAVIGATION ENTRE MODES & BRANCHEMENT DES ÉVÉNEMENTS UI
+    // -------------------------------------------------------------------------
+    function switchMode(mode) {
+      state.activeMode = mode;
+      const tabVoicings = document.getElementById('tab-voicings');
+      const tabImpro = document.getElementById('tab-impro');
+      const viewVoicings = document.getElementById('view-voicings');
+      const viewImpro = document.getElementById('view-impro');
+
+      if (mode === 'voicings') {
+        stopImproBackingTrack();
+        viewVoicings.classList.remove('hidden');
+        viewImpro.classList.add('hidden');
+        tabVoicings.className =
+          'mode-tab px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 bg-amber-500 text-slate-950 shadow-sm';
+        tabImpro.className =
+          'mode-tab px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 text-slate-300 hover:text-white';
+        document.getElementById('keyboard-mode-hint').textContent =
+          '(Jaune = note cible si indice actif · Vert = note validée)';
+      } else {
+        stopVoicingMetronome();
+        viewVoicings.classList.add('hidden');
+        viewImpro.classList.remove('hidden');
+        tabImpro.className =
+          'mode-tab px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 bg-cyan-400 text-slate-950 shadow-sm';
+        tabVoicings.className =
+          'mode-tab px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 text-slate-300 hover:text-white';
+        document.getElementById('keyboard-mode-hint').textContent =
+          "(Cyan = notes d'accord · Violet = autres notes de la gamme)";
+        renderImproActiveChordAndScale();
+      }
+
+      refreshKeyboardHighlights();
+    }
+
+    function bindUIEvents() {
+      // Mode switcher
+      document.getElementById('tab-voicings').addEventListener('click', () => switchMode('voicings'));
+      document.getElementById('tab-impro').addEventListener('click', () => switchMode('impro'));
+
+      // Audio unlock / test
+      document.getElementById('btn-audio-unlock').addEventListener('click', () => {
+        audio.playChord([60, 64, 67, 71], 0.9);
+        showToast('Audio activé — Cmaj7', 'success');
+      });
+
+      // MIDI reconnect & select
+      document.getElementById('btn-midi-retry').addEventListener('click', () => {
+        initWebMIDI();
+        showToast('Recherche des périphériques MIDI...', 'info');
+      });
+      document.getElementById('midi-input-select').addEventListener('change', (e) => {
+        state.selectedMidiId = e.target.value;
+      });
+
+      // Octave shifts on virtual keyboard
+      document.getElementById('btn-octave-down').addEventListener('click', () => {
+        if (state.baseOctave > 1) {
+          state.baseOctave -= 1;
+          renderPianoKeyboard();
+        }
+      });
+      document.getElementById('btn-octave-up').addEventListener('click', () => {
+        if (state.baseOctave < 5) {
+          state.baseOctave += 1;
+          renderPianoKeyboard();
+        }
+      });
+
+      // --- Mode 1 events ---
+      document.getElementById('voicing-exercise-mode').addEventListener('change', (e) => {
+        state.voicings.exerciseMode = e.target.value;
+        state.voicings.iiviQueue = [];
+        setupNextVoicingTarget(true);
+      });
+      document.getElementById('voicing-key-select').addEventListener('change', (e) => {
+        state.voicings.keyFilter = e.target.value;
+        state.voicings.iiviQueue = [];
+        setupNextVoicingTarget(true);
+      });
+      document.getElementById('voicing-style-select').addEventListener('change', (e) => {
+        state.voicings.styleFilter = e.target.value;
+        setupNextVoicingTarget(true);
+      });
+      document.getElementById('voicing-bpm-slider').addEventListener('input', (e) => {
+        const bpm = parseInt(e.target.value, 10);
+        state.voicings.bpm = bpm;
+        document.getElementById('voicing-bpm-display').textContent = `${bpm} BPM`;
+        restartVoicingMetronome();
+      });
+      document.getElementById('voicing-autoramp').addEventListener('change', (e) => {
+        state.voicings.autoRamp = e.target.checked;
+      });
+      document.getElementById('voicing-autoadvance').addEventListener('change', (e) => {
+        state.voicings.autoAdvance = e.target.checked;
+      });
+      document.getElementById('btn-voicing-metro').addEventListener('click', () => {
+        if (state.voicings.metroRunning) stopVoicingMetronome();
+        else startVoicingMetronome();
+      });
+      document.getElementById('btn-play-target').addEventListener('click', () => {
+        if (state.voicings.currentChord) {
+          audio.playChord(state.voicings.currentChord.targetMidis, 1.4);
+        }
+      });
+      document.getElementById('btn-toggle-hint').addEventListener('click', toggleVoicingHint);
+      document.getElementById('btn-next-chord').addEventListener('click', () => advanceVoicingStep());
+      document.getElementById('btn-clear-played').addEventListener('click', () => {
+        state.activeMidis.clear();
+        refreshKeyboardHighlights();
+        evaluateVoicingAttempt();
+      });
+      document.getElementById('btn-reset-voicing-stats').addEventListener('click', () => {
+        state.voicings.streak = 0;
+        state.voicings.solvedCount = 0;
+        state.voicings.attemptsCount = 0;
+        state.voicings.hitsCount = 0;
+        updateVoicingStatsUI();
+      });
+
+      // --- Mode 2 events ---
+      document.getElementById('impro-progression-select').addEventListener('change', (e) => {
+        state.impro.progressionKey = e.target.value;
+        state.impro.barIndex = 0;
+        state.impro.beatIndex = 0;
+        renderImproActiveChordAndScale();
+      });
+      document.getElementById('impro-comp-style').addEventListener('change', (e) => {
+        state.impro.compStyle = e.target.value;
+      });
+      document.getElementById('impro-bpm-slider').addEventListener('input', (e) => {
+        const bpm = parseInt(e.target.value, 10);
+        state.impro.bpm = bpm;
+        document.getElementById('impro-bpm-display').textContent = `${bpm} BPM`;
+        if (state.impro.running) {
+          startImproBackingTrack();
+        }
+      });
+      document.getElementById('btn-impro-toggle').addEventListener('click', () => {
+        if (state.impro.running) stopImproBackingTrack();
+        else startImproBackingTrack();
+      });
+      document.getElementById('btn-reset-impro-stats').addEventListener('click', () => {
+        state.impro.strongNotesTotal = 0;
+        state.impro.strongChordToneHits = 0;
+        state.impro.scaleNotesTotal = 0;
+        state.impro.inScaleHits = 0;
+        state.impro.history = [];
+        renderImproStatsAndHistory();
+      });
+    }
+
+    // -------------------------------------------------------------------------
+    // INITIALISATION AU CHARGEMENT
+    // -------------------------------------------------------------------------
+    window.addEventListener('DOMContentLoaded', () => {
+      renderPianoKeyboard();
+      bindUIEvents();
+      setupNextVoicingTarget(true);
+      updateVoicingStatsUI();
+      renderImproActiveChordAndScale();
+      renderImproStatsAndHistory();
+      initWebMIDI();
+    });
+  </script>
+</body>
+</html>
